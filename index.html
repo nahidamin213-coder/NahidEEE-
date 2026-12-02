@@ -1,1615 +1,1585 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="bn">
 <head>
 <meta charset="UTF-8">
-
-<meta name="viewport"
-content="width=device-width,
-initial-scale=1.0">
-  
-
-<title>
-Advanced MCQ File Library
-</title>
-  
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EEE & Job MCQ Library - Advanced System</title>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
-
-/* =========================
-BODY
-========================= */
-  #viewerPage{
-
-overflow:auto;
-
--webkit-overflow-scrolling:
-touch;
-
-}
-
-#viewer{
-
-min-height:100vh;
-
-}
-
-body{
-
-margin:0;
-padding:0;
-
-font-family:
-Segoe UI,sans-serif;
-
-background:#111;
-color:white;
-
-}
-
-/* =========================
-TOP BAR
-========================= */
-
-.topbar{
-
-background:#1c1c1c;
-
-padding:15px;
-
-text-align:center;
-
-font-size:26px;
-font-weight:bold;
-
-color:gold;
-
-position:sticky;
-top:0;
-z-index:999;
-
-box-shadow:
-0 2px 10px rgba(0,0,0,0.5);
+:root {
+  --bg-home: #111111;
+  --bg-subcat: #141414;
+  --bg-filepage: #161616;
+  --topbar-bg: #1c1c1c;
+  --topbar-text: #ffd700;
+  --card-bg: #222222;
+  --card-text: #ffffff;
+  --card-hover-bg: #2d2d2d;
   
+  --cat-font-size: 24px;
+  --subcat-font-size: 22px;
+  --file-font-size: 20px;
+  
+  --grid-cols-home: repeat(auto-fit, minmax(160px, 1fr));
+  --grid-cols-sub: repeat(auto-fit, minmax(160px, 1fr));
+  --grid-cols-file: repeat(auto-fit, minmax(280px, 1fr));
+  
+  --accent-color: #00e676;
+  --accent-blue: #29b6f6;
+  --danger-color: #ff5252;
 }
 
-  .menuIcon{
-position:absolute;
-right:15px;
-top:38px;
-font-size:30px;
-cursor:pointer;
-color:white;
+* {
+  box-sizing: border-box;
+  font-family: 'Hind Siliguri', 'Segoe UI', sans-serif;
+  transition: background-color 0.3s ease, color 0.3s ease, font-size 0.2s ease;
 }
 
-.adminMenu{
-position:absolute;
-right:15px;
-top:55px;
-background:#222;
-padding:10px;
-border-radius:10px;
-display:flex;
-flex-direction:column;
-gap:10px;
-z-index:9999;
+body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--bg-home);
+  color: #ffffff;
+  min-height: 100vh;
+  overflow-x: hidden;
 }
 
-.adminMenu button{
-background:#333;
-color:white;
-padding:8px;
-border:none;
-border-radius:6px;
-cursor:pointer;
-}
-/* =========================
-CONTAINER
-========================= */
-
-.container{
-
-padding:15px;
-
+/* TOPBAR */
+.topbar {
+  background: var(--topbar-bg);
+  padding: 16px 20px;
+  text-align: center;
+  position: sticky;
+  top: 0;
+  z-index: 999;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.6);
+  border-bottom: 1px solid rgba(255,255,255,0.08);
 }
 
-/* =========================
-UPLOAD PANEL
-========================= */
-
-.uploadPanel{
-
-background:#222;
-
-padding:15px;
-
-border-radius:12px;
-
-margin-bottom:20px;
-
+.topbar-title {
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--topbar-text);
+  margin: 0;
+  letter-spacing: 0.5px;
 }
 
-label{
-
-display:block;
-
-margin-top:10px;
-margin-bottom:5px;
-
-font-weight:bold;
-
-color:#ffda6b;
-
+.topbar-subtitle {
+  font-size: 13px;
+  color: #cccccc;
+  margin-top: 3px;
+  font-weight: 400;
 }
 
-input[type="text"],
-input[type="file"]{
-
-width:100%;
-
-padding:10px;
-
-border:none;
-
-border-radius:8px;
-
-box-sizing:border-box;
-
-font-size:16px;
-
+.menuIcon {
+  position: absolute;
+  right: 18px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 28px;
+  cursor: pointer;
+  color: #ffffff;
+  padding: 6px 12px;
+  border-radius: 8px;
+  background: rgba(255,255,255,0.05);
+  user-select: none;
+}
+.menuIcon:hover {
+  background: rgba(255,255,255,0.15);
 }
 
-/* =========================
-BUTTONS
-========================= */
-
-button{
-
-padding:10px 15px;
-
-border:none;
-
-border-radius:8px;
-
-cursor:pointer;
-
-font-weight:bold;
-
-margin-top:10px;
-
+/* ADMIN MENU */
+.adminMenu {
+  position: absolute;
+  right: 18px;
+  top: 100px;
+  background: #1e1e24;
+  padding: 12px;
+  border-radius: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  z-index: 9999;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.8);
+  border: 1px solid rgba(255,255,255,0.15);
+  min-width: 180px;
 }
 
-.uploadBtn{
-
-background:#00a86b;
-color:white;
-
+.adminMenu button {
+  background: #2a2a35;
+  color: #fff;
+  padding: 10px 14px;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 14px;
+  text-align: left;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.adminMenu button:hover {
+  background: #3b3b4f;
+  color: var(--accent-color);
 }
 
-.backBtn{
-
-background:#f44336;
-color:white;
-
-margin-bottom:15px;
-
+/* CONTAINER */
+.container {
+  padding: 20px;
+  max-width: 1200px;
+  margin: 0 auto;
 }
 
-.searchBtn{
-
-background:#2196F3;
-color:white;
-
+/* BREADCRUMB NAV BAR */
+.breadcrumb-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(255,255,255,0.05);
+  padding: 10px 16px;
+  border-radius: 10px;
+  margin-bottom: 20px;
+  font-size: 15px;
+  color: #bbb;
+  border: 1px solid rgba(255,255,255,0.05);
+}
+.breadcrumb-item {
+  cursor: pointer;
+  color: var(--accent-blue);
+  font-weight: 600;
+}
+.breadcrumb-item:hover {
+  text-decoration: underline;
+}
+.breadcrumb-separator {
+  color: #666;
+}
+.breadcrumb-current {
+  color: #fff;
+  font-weight: 700;
 }
 
-.refreshBtn{
-
-background:#ff9800;
-color:white;
-
+/* SEARCH & ACTION BAR */
+.searchBox {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 25px;
+  align-items: center;
 }
 
-/* =========================
-HOME PAGE
-========================= */
-
-#homePage{
-
-display:grid;
-
-grid-template-columns:
-repeat(auto-fit,minmax(140px,1fr));
-
-gap:15px;
-
+.searchBox input {
+  flex: 1;
+  min-width: 220px;
+  padding: 12px 16px;
+  border: 1px solid rgba(255,255,255,0.15);
+  border-radius: 10px;
+  background: #1a1a1a;
+  color: #fff;
+  font-size: 15px;
+  outline: none;
+}
+.searchBox input:focus {
+  border-color: var(--accent-blue);
+  box-shadow: 0 0 8px rgba(41,182,246,0.3);
 }
 
-/* =========================
-CATEGORY CARD
-========================= */
-
-.card{
-
-height:120px;
-
-background:#222;
-
-border-radius:18px;
-
-display:flex;
-
-align-items:center;
-justify-content:center;
-
-font-size:24px;
-font-weight:bold;
-
-cursor:pointer;
-
-transition:0.3s;
-
-box-shadow:
-0 5px 10px rgba(0,0,0,0.4);
-
-text-align:center;
-
-padding:10px;
-
+/* BUTTONS */
+button {
+  padding: 10px 18px;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: all 0.2s ease;
+}
+button:active {
+  transform: scale(0.97);
 }
 
-.card:hover{
+.searchBtn { background: #0288d1; color: white; }
+.searchBtn:hover { background: #039be5; }
 
-transform:scale(1.05);
+.refreshBtn { background: #f57c00; color: white; }
+.refreshBtn:hover { background: #fb8c00; }
 
-background:#333;
-
+.backBtn, .closeBtn {
+  position: fixed;
+  top: 120px;
+  right: 15px;
+  z-index: 99999;
+  opacity: 0.4;
+  font-size: 13px;
+  padding: 6px 14px;
+  border-radius: 20px;
+  background: rgba(0, 0, 0, 0.7);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  cursor: pointer;
+  transition: opacity 0.3s ease, transform 0.2s ease, background 0.3s ease;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.5);
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-weight: bold;
 }
 
-/* =========================
-FILE LIST
-========================= */
-
-.fileItem{
-
-background:#222;
-
-padding:15px;
-
-border-radius:12px;
-
-margin-bottom:12px;
-
+.backBtn:hover, .closeBtn:hover {
+  opacity: 1.0;
+  background: #f44336;
+  border-color: #f44336;
+  transform: scale(1.05);
 }
 
-.fileTitle{
-
-font-size:20px;
-font-weight:bold;
-
-color:#ffda6b;
-
-margin-bottom:10px;
-
+.file-thumb-img {
+  width: 55px;
+  height: 55px;
+  object-fit: cover;
+  border-radius: 10px;
+  border: 1px solid rgba(255,255,255,0.2);
+  flex-shrink: 0;
 }
 
-/* =========================
-ACTION BUTTONS
-========================= */
+.file-no-img {
+  width: 55px;
+  height: 55px;
+  background: #333;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+  flex-shrink: 0;
+}
+.backBtn:hover { background: #e53935; }
 
-.actionBtns button{
+.uploadBtn { background: #388e3c; color: white; width: 100%; margin-top: 15px; padding: 12px; font-size: 16px; }
+.uploadBtn:hover { background: #43a047; }
 
-margin-right:10px;
+.settingsBtn { background: #7b1fa2; color: white; }
+.settingsBtn:hover { background: #8e24aa; }
 
+/* UPLOAD & ADMIN SETTINGS PANEL */
+.uploadPanel, .settingsPanel {
+  background: #1e1e24;
+  padding: 20px;
+  border-radius: 14px;
+  margin-bottom: 25px;
+  border: 1px solid rgba(255,255,255,0.1);
+  box-shadow: 0 8px 25px rgba(0,0,0,0.4);
 }
 
-/* =========================
-VIEWER
-========================= */
-
-#viewerPage{
-
-display:none;
-
-position:fixed;
-
-inset:0;
-
-background:white;
-
-z-index:99999;
-
+.panel-title {
+  font-size: 18px;
+  font-weight: 700;
+  color: #ffca28;
+  margin-top: 0;
+  margin-bottom: 15px;
+  border-bottom: 1px solid rgba(255,255,255,0.1);
+  padding-bottom: 8px;
 }
 
-#viewer{
-
-width:100%;
-height:100%;
-border:none;
-
+label {
+  display: block;
+  margin-top: 12px;
+  margin-bottom: 6px;
+  font-weight: 600;
+  color: #ffda6b;
+  font-size: 14px;
 }
 
-/* =========================
-SEARCH
-========================= */
-
-.searchBox{
-
-margin-top:20px;
-margin-bottom:20px;
-
+input[type="text"], input[type="file"], select {
+  width: 100%;
+  padding: 10px 14px;
+  border: 1px solid rgba(255,255,255,0.15);
+  border-radius: 8px;
+  background: #121214;
+  color: white;
+  font-size: 15px;
+  outline: none;
+}
+input[type="text"]:focus, select:focus {
+  border-color: #ffca28;
 }
 
-.searchBox input{
-
-margin-bottom:10px;
-
+.settings-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 15px;
+  margin-bottom: 15px;
 }
 
-/* =========================
-HIDDEN
-========================= */
-
-.hidden{
-
-display:none;
-
+.setting-group {
+  background: rgba(255,255,255,0.03);
+  padding: 12px;
+  border-radius: 8px;
+  border: 1px solid rgba(255,255,255,0.05);
 }
 
+.setting-group label {
+  margin-top: 0;
+  color: #81d4fa;
+}
+
+/* PAGE VIEWS (SPA SEPARATION) */
+.page-view {
+  display: none;
+  animation: fadeIn 0.3s ease-in-out;
+}
+
+.page-view.active {
+  display: block;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* CARDS & GRIDS */
+.card-grid {
+  display: grid;
+  gap: 18px;
+}
+
+#homePageGrid {
+  grid-template-columns: var(--grid-cols-home);
+}
+
+#subCategoryGrid {
+  grid-template-columns: var(--grid-cols-sub);
+}
+
+#filePageList {
+  display: grid;
+  grid-template-columns: var(--grid-cols-file);
+  gap: 16px;
+}
+
+/* CATEGORY & SUBCATEGORY CARD */
+.card {
+  min-height: 120px;
+  background: var(--card-bg);
+  color: var(--card-text);
+  border-radius: 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: 0 6px 16px rgba(0,0,0,0.35);
+  text-align: center;
+  padding: 16px;
+  border: 1px solid rgba(255,255,255,0.06);
+  position: relative;
+  overflow: hidden;
+}
+
+.categoryCard {
+  font-size: var(--cat-font-size);
+  font-weight: 700;
+}
+
+.subCategoryCard {
+  font-size: var(--subcat-font-size);
+  font-weight: 700;
+}
+
+.card:hover {
+  transform: translateY(-5px) scale(1.02);
+  background: var(--card-hover-bg);
+  border-color: var(--accent-blue);
+  box-shadow: 0 10px 24px rgba(41,182,246,0.25);
+}
+
+.card:active {
+  transform: scale(0.98);
+}
+
+.card-icon {
+  font-size: 28px;
+  margin-bottom: 8px;
+}
+
+.card-badge {
+  font-size: 11px;
+  background: rgba(255,255,255,0.1);
+  padding: 2px 8px;
+  border-radius: 12px;
+  margin-top: 6px;
+  color: #aaa;
+}
+
+/* FILE ITEM CARD */
+.fileItem {
+  background: var(--card-bg);
+  padding: 18px;
+  border-radius: 14px;
+  border: 1px solid rgba(255,255,255,0.08);
+  box-shadow: 0 4px 14px rgba(0,0,0,0.3);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 12px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.fileItem:hover {
+  border-color: var(--accent-color);
+  box-shadow: 0 6px 20px rgba(0,230,118,0.2);
+}
+
+.fileTitle {
+  font-size: var(--file-font-size);
+  font-weight: 700;
+  color: #ffda6b;
+  margin-bottom: 4px;
+  word-break: break-word;
+}
+
+.fileMeta {
+  font-size: 12px;
+  color: #999;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.actionBtns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.actionBtns button {
+  padding: 7px 12px;
+  font-size: 13px;
+  border-radius: 6px;
+}
+
+.btn-open { background: #00c853; color: white; flex: 1; }
+.btn-open:hover { background: #00e676; }
+
+.btn-rename { background: #ff9100; color: white; }
+.btn-rename:hover { background: #ffa726; }
+
+.btn-delete { background: #ff1744; color: white; }
+.btn-delete:hover { background: #ff4569; }
+
+.btn-pass { background: #aa00ff; color: white; }
+.btn-pass:hover { background: #d500f9; }
+
+/* VIEWER PAGE */
+#viewerPage {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: #000;
+  z-index: 99999;
+}
+
+#viewer {
+  width: 100%;
+  height: 100%;
+  border: none;
+  background: white;
+}
+
+/* CUSTOM MODAL POPUP SYSTEM */
+.modal-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.75);
+  backdrop-filter: blur(6px);
+  z-index: 999999;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  animation: fadeIn 0.2s ease-out;
+}
+
+.modal-overlay.active {
+  display: flex;
+}
+
+.modal-box {
+  background: #1e1e24;
+  border: 1px solid rgba(255,255,255,0.15);
+  border-radius: 16px;
+  width: 100%;
+  max-width: 440px;
+  padding: 24px;
+  box-shadow: 0 16px 40px rgba(0,0,0,0.8);
+  transform: scale(0.92);
+  animation: modalPop 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+}
+
+@keyframes modalPop {
+  to { transform: scale(1); }
+}
+
+.modal-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.modal-icon {
+  font-size: 24px;
+}
+
+.modal-title {
+  font-size: 18px;
+  font-weight: 700;
+  color: #ffd700;
+  margin: 0;
+}
+
+.modal-message {
+  font-size: 15px;
+  color: #e0e0e0;
+  margin-bottom: 16px;
+  line-height: 1.5;
+}
+
+.modal-input {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid rgba(255,255,255,0.2);
+  border-radius: 8px;
+  background: #121214;
+  color: #ffffff;
+  font-size: 16px;
+  margin-bottom: 20px;
+  outline: none;
+}
+.modal-input:focus {
+  border-color: var(--accent-blue);
+  box-shadow: 0 0 10px rgba(41,182,246,0.3);
+}
+
+.modal-buttons {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.btn-modal-cancel {
+  background: #424242;
+  color: #ffffff;
+}
+.btn-modal-cancel:hover { background: #616161; }
+
+.btn-modal-confirm {
+  background: var(--accent-blue);
+  color: #ffffff;
+}
+.btn-modal-confirm:hover { background: #0288d1; }
+
+/* TOAST NOTIFICATION */
+#navToast {
+  position: fixed;
+  bottom: 25px;
+  left: 50%;
+  transform: translateX(-50%) translateY(100px);
+  background: rgba(30, 30, 36, 0.95);
+  color: #00e676;
+  border: 1px solid var(--accent-color);
+  padding: 10px 22px;
+  border-radius: 30px;
+  font-weight: 600;
+  font-size: 14px;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.6);
+  z-index: 99999;
+  opacity: 0;
+  transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+#navToast.show {
+  transform: translateX(-50%) translateY(0);
+  opacity: 1;
+}
+
+.hidden { display: none !important; }
 </style>
 </head>
 <body>
 
+<!-- TOPBAR -->
 <div class="topbar">
   <div class="menuIcon" id="menuIcon">☰</div>
-<div class="adminMenu hidden" id="adminMenu">
-  <button id="adminLoginBtn">Admin Panel</button>
-  <button id="logoutAdminBtn">Logout</button>
-</div>
+  <div class="adminMenu hidden" id="adminMenu">
+    <button id="adminLoginBtn">🔐 Admin Panel</button>
+    <button id="adminSettingsBtn" class="hidden">⚙️ Customization</button>
+    <button id="logoutAdminBtn" class="hidden">🚪 Logout</button>
+  </div>
   
-📚 EEE & Job MCQ Library
-  Engr.Md.Nahid Amin
-  						
-
-</div> 
+  <div class="topbar-title">📚 EEE & Job MCQ Library</div>
+  <div class="topbar-subtitle">Engr.Md.Nahid Amin</div>
+</div>
 
 <div class="container">
 
-<!-- ======================
-UPLOAD PANEL
-====================== -->
+  <!-- BREADCRUMB BAR -->
+  <div class="breadcrumb-bar" id="breadcrumbBar">
+    <span class="breadcrumb-item" onclick="goHome()">🏠 হোম (Categories)</span>
+    <span id="crumbCat" class="hidden"><span class="breadcrumb-separator">></span> <span class="breadcrumb-item" id="crumbCatText" onclick="goSubCategory()"></span></span>
+    <span id="crumbSub" class="hidden"><span class="breadcrumb-separator">></span> <span class="breadcrumb-current" id="crumbSubText"></span></span>
+  </div>
 
-<div class="uploadPanel hidden" id="uploadPanel">
-
-<label>
-Select HTML File
-</label>
-
-<input type="file"
-id="fileInput"
-accept=".html">
-
-<label>
-File Name
-</label>
-
-<input type="text"
-id="fileName"
-placeholder="Example:
- ইসলাম">
-
-<label>
-Category
-</label>
-
-<input type="text"
-id="categoryInput"
-placeholder="Example:
-সূরা">
-
-<label>
-Sub Category
-</label>
-
-<input type="text"
-id="subCategoryInput"
-placeholder="Example:
-ফাতিহা">
-
-<button class="uploadBtn"
-id="uploadBtn">
-  <!-- প্রতিটি ফাইল এর পাসওয়ার্ড  -->
-  <label>
-File Password (Optional)
-</label>
-
-<input
-type="text"
-id="filePassword"
-placeholder="Leave empty for public file">
-  <!-- শেষ কোডিং লাইন -->
-
-Upload File
-
-</button>
-  <!--আপলোড বাটনের লোডিং সিস্টেম দেখার জন্য  -->
-  <div id="uploadStatus"
-style="
-margin-top:10px;
-font-weight:bold;
-color:#00ff99;
-">
-</div> <!--শেষ লাইন -->
-
-</div>
-
-<!-- ======================
-SEARCH
-====================== -->
-
-<div class="searchBox">
-
-<input type="text"
-id="searchInput"
-placeholder="Search anything...">
-
-<button class="searchBtn"
-id="searchBtn">
-
-Search
-
-</button>
-
-<button class="refreshBtn"
-id="refreshBtn">
-
-Refresh
-
-</button>
-  <!-- change password এর Btn -->
-  <button
-id="changePasswordBtn"
-class="hidden"
-style="
-background:#9C27B0;
-color:white;
-">
+  <!-- UPLOAD PANEL (ADMIN ONLY) -->
+  <div class="uploadPanel hidden" id="uploadPanel">
+    <div class="panel-title">📤 ফাইল আপলোড প্যানেল</div>
     
-Change Password
-</button>
-  
-  <!--শেষ লাইন  -->
+    <label>Select HTML File</label>
+    <input type="file" id="fileInput" accept=".html">
+
+    <label>File Name</label>
+    <input type="text" id="fileName" placeholder="Example: ইসলাম">
+
+    <label>Category</label>
+    <input type="text" id="categoryInput" placeholder="Example: সূরা">
+
+    <label>Sub Category</label>
+    <input type="text" id="subCategoryInput" placeholder="Example: ফাতিহা">
+
+    <label>File Password (Optional)</label>
+    <input type="text" id="filePassword" placeholder="Leave empty for public file">
+
+    <label>File Image / Thumbnail (Optional)</label>
+    <div style="background:#1a1a1a; padding:10px; border-radius:8px; border:1px solid #333; margin-top:5px; margin-bottom:10px;">
+      <label style="margin-top:0; font-size:13px; color:#ffda6b;">১. ডিভাইস / প্রোফাইল থেকে ছবি নির্বাচন করুন:</label>
+      <input type="file" id="fileImageInput" accept="image/*" style="padding:6px; font-size:13px; background:#2a2a2a; color:white; border-radius:6px; width:100%;">
+      
+      <div style="text-align:center; color:#888; font-size:12px; margin:6px 0; font-weight:bold;">— অথবা —</div>
+      
+      <label style="margin-top:0; font-size:13px; color:#ffda6b;">২. ইমেজের লিংক (URL) প্রদান করুন:</label>
+      <input type="text" id="fileImageUrlInput" placeholder="e.g. https://example.com/image.jpg">
+    </div>
+
+    <button class="uploadBtn" id="uploadBtn">Upload File</button>
+
+    <div id="uploadStatus" style="margin-top:10px; font-weight:bold; color:#00ff99;"></div>
+  </div>
+
+  <!-- ADMIN CUSTOMIZATION SETTINGS PANEL -->
+  <div class="settingsPanel hidden" id="settingsPanel">
+    <div class="panel-title">🎨 গ্রিড, ফন্ট ও কালার কাস্টমাইজেশন (Admin)</div>
+    
+    <!-- FONT SIZE SETTINGS (0 to unlimited custom px) -->
+    <label style="color:#ffd700; margin-bottom:10px;">🔤 ফন্ট সাইজ কাস্টমাইজেশন (0 থেকে আনলিমিটেড px):</label>
+    <div class="settings-grid">
+      <div class="setting-group">
+        <label>Category Font Size (px)</label>
+        <input type="number" id="catFontSizeInput" min="0" placeholder="e.g. 24" value="24" style="padding:8px; border-radius:6px; background:#333; color:white; border:1px solid #555; width:100%;">
+      </div>
+      <div class="setting-group">
+        <label>Sub Category Font Size (px)</label>
+        <input type="number" id="subCatFontSizeInput" min="0" placeholder="e.g. 22" value="22" style="padding:8px; border-radius:6px; background:#333; color:white; border:1px solid #555; width:100%;">
+      </div>
+      <div class="setting-group">
+        <label>File Title Font Size (px)</label>
+        <input type="number" id="fileFontSizeInput" min="0" placeholder="e.g. 20" value="20" style="padding:8px; border-radius:6px; background:#333; color:white; border:1px solid #555; width:100%;">
+      </div>
+    </div>
+
+    <!-- GRID LAYOUT SETTINGS -->
+    <label style="color:#ffd700; margin-bottom:10px;">🔲 গ্রিড কলাম কাস্টমাইজেশন (Grid Layout):</label>
+    <div class="settings-grid">
+      <div class="setting-group">
+        <label>Categories Grid</label>
+        <select id="gridHomeSelect">
+          <option value="auto">Auto Responsive</option>
+          <option value="1">1 Column (List)</option>
+          <option value="2">2 Columns</option>
+          <option value="3">3 Columns</option>
+          <option value="4">4 Columns</option>
+        </select>
+      </div>
+      <div class="setting-group">
+        <label>Sub Categories Grid</label>
+        <select id="gridSubSelect">
+          <option value="auto">Auto Responsive</option>
+          <option value="1">1 Column (List)</option>
+          <option value="2">2 Columns</option>
+          <option value="3">3 Columns</option>
+          <option value="4">4 Columns</option>
+        </select>
+      </div>
+      <div class="setting-group">
+        <label>Files Layout</label>
+        <select id="gridFileSelect">
+          <option value="auto">Auto Grid</option>
+          <option value="1">1 Column (Full Width)</option>
+          <option value="2">2 Columns</option>
+          <option value="3">3 Columns</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- COLOR CUSTOMIZATION -->
+    <label style="color:#ffd700; margin-bottom:10px;">🎨 পেজ ও কার্ড কালার কাস্টমাইজেশন (Theme Colors):</label>
+    <div class="settings-grid">
+      <div class="setting-group">
+        <label>Home Page Background</label>
+        <input type="color" id="colorHomeBg" value="#111111">
+      </div>
+      <div class="setting-group">
+        <label>Sub Category Page Background</label>
+        <input type="color" id="colorSubBg" value="#141414">
+      </div>
+      <div class="setting-group">
+        <label>File Page Background</label>
+        <input type="color" id="colorFileBg" value="#161616">
+      </div>
+      <div class="setting-group">
+        <label>Topbar Background</label>
+        <input type="color" id="colorTopbarBg" value="#1c1c1c">
+      </div>
+      <div class="setting-group">
+        <label>Card Background</label>
+        <input type="color" id="colorCardBg" value="#222222">
+      </div>
+      <div class="setting-group">
+        <label>Card Text Color</label>
+        <input type="color" id="colorCardText" value="#ffffff">
+      </div>
+    </div>
+
+    <div style="display:flex; gap:10px; margin-top:15px;">
+      <button class="searchBtn" id="saveSettingsBtn" style="background:#43a047;">💾 কাস্টমাইজেশন সেভ করুন</button>
+      <button class="refreshBtn" id="resetSettingsBtn" style="background:#e53935;">🔄 ডিফল্ট থিম ফ্রিয়েই আনুন</button>
+    </div>
+  </div>
+
+  <!-- SEARCH & SEARCH ACTIONS BAR -->
+  <div class="searchBox">
+    <input type="text" id="searchInput" placeholder="খুঁজুন (Search Category, Sub Category or File)...">
+    <button class="searchBtn" id="searchBtn">🔍 Search</button>
+    <button class="refreshBtn" id="refreshBtn">🔄 Refresh</button>
+    <button id="changePasswordBtn" class="hidden" style="background:#9C27B0; color:white;">🔑 Admin Password</button>
+  </div>
+
+  <!-- PAGE 1: HOME PAGE (CATEGORIES ONLY) -->
+  <div id="homePage" class="page-view active">
+    <div id="homePageGrid" class="card-grid"></div>
+  </div>
+
+  <!-- PAGE 2: SUB CATEGORY PAGE (ONLY SUBCATEGORIES FOR SELECTED CATEGORY) -->
+  <div id="subCategoryPage" class="page-view">
+    <button class="backBtn" onclick="goHome()">⬅ Back</button>
+    <h2 id="subCategoryPageTitle" style="color:#ffda6b; margin-bottom:15px; font-size:22px;"></h2>
+    <div id="subCategoryGrid" class="card-grid"></div>
+  </div>
+
+  <!-- PAGE 3: FILE LIST PAGE (ONLY FILES FOR SELECTED SUB CATEGORY) -->
+  <div id="filePage" class="page-view">
+    <button class="backBtn" onclick="goSubCategory()">⬅ Back</button>
+    <h2 id="filePageTitle" style="color:#ffda6b; margin-bottom:15px; font-size:22px;"></h2>
+    <div id="filePageList"></div>
+  </div>
+
 </div>
-  
 
-<!-- ======================
-HOME PAGE
-====================== -->
-
-<div id="homePage">
-
-</div>
-
-<!-- ======================
-SUB CATEGORY PAGE
-====================== -->
-
-<div id="subCategoryPage"
-class="hidden">
-
-<button class="backBtn"
-onclick="goHome()">
-
-⬅ Back
-
-</button>
-
-<div id="subCategoryList">
-
-</div>
-
-</div>
-
-<!-- ======================
-FILE PAGE
-====================== -->
-
-<div id="filePage"
-class="hidden">
-
-<button class="backBtn"
-onclick="goSubCategory()">
-
-⬅ Back
-
-</button>
-
-<div id="fileList">
-
-</div>
-
-</div>
-
-</div>
-
-<!-- ======================
-VIEWER
-====================== -->
-
+<!-- VIEWER PAGE -->
 <div id="viewerPage">
-
-<button class="backBtn"
-style="
-position:fixed;
-top:15px;
-right:15px;
-z-index:999999;
-"
-onclick="closeViewer()">
-
-Close
-
-</button>
-
-<iframe id="viewer"
-style="
-width:100%;
-height:100%;
-border:none;
-background:white;
-">
-</iframe>
-
+  <button class="closeBtn" onclick="closeViewer()">❌ Close</button>
+  <iframe id="viewer"></iframe>
 </div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<!-- TOAST NOTIFICATION -->
+<div id="navToast">
+  <span id="navToastIcon">📁</span>
+  <span id="navToastText">ফোল্ডারে প্রবেশ করা হচ্ছে...</span>
+</div>
+
+<!-- CUSTOM MODAL POPUP SYSTEM -->
+<div class="modal-overlay" id="customModalOverlay">
+  <div class="modal-box">
+    <div class="modal-header">
+      <span class="modal-icon" id="modalIcon">💬</span>
+      <h3 class="modal-title" id="modalTitle">বিজ্ঞপ্তি</h3>
+    </div>
+    <div class="modal-message" id="modalMessage">এখানে মেসেজ থাকবে।</div>
+    <input type="text" class="modal-input hidden" id="modalInput" placeholder="এখানে লিখুন...">
+    <div class="modal-buttons">
+      <button class="btn-modal-cancel hidden" id="modalCancelBtn">বাতিল (Cancel)</button>
+      <button class="btn-modal-confirm" id="modalConfirmBtn">ঠিক আছে (OK)</button>
+    </div>
+  </div>
+</div>
+
 <script type="module">
-
 /* =========================
-FIREBASE IMPORT
+SUPABASE CONFIG
 ========================= */
-
-
-/* =========================
-FIREBASE CONFIG
-========================= */
-  
 const supabaseUrl = "https://yixkarsciqesdfygjgjx.supabase.co";
 const supabaseKey = "sb_publishable_peaAaCQNVzNb8OOVIKFJFw_om1XUO9o";
 
-const supabase = window.supabase.createClient(
-  supabaseUrl,
-  supabaseKey
-);
+const supabase = window.supabase.createClient(supabaseUrl, supabaseKey);
+
 /* =========================
 ELEMENTS
 ========================= */
+const fileInput = document.getElementById("fileInput");
+const fileName = document.getElementById("fileName");
+const categoryInput = document.getElementById("categoryInput");
+const subCategoryInput = document.getElementById("subCategoryInput");
+const filePassword = document.getElementById("filePassword");
 
-const fileInput =
-document.getElementById(
-"fileInput"
-);
+const uploadBtn = document.getElementById("uploadBtn");
+const uploadStatus = document.getElementById("uploadStatus");
 
-const fileName =
-document.getElementById(
-"fileName"
-);
+const homePage = document.getElementById("homePage");
+const homePageGrid = document.getElementById("homePageGrid");
 
-const categoryInput =
-document.getElementById(
-"categoryInput"
-);
+const subCategoryPage = document.getElementById("subCategoryPage");
+const subCategoryPageTitle = document.getElementById("subCategoryPageTitle");
+const subCategoryGrid = document.getElementById("subCategoryGrid");
 
-const subCategoryInput =
-document.getElementById(
-"subCategoryInput"
-);
-/*JS এর অংশ */
-const uploadBtn =
-document.getElementById(
-"uploadBtn"
-);
-/*আপলোড হচ্ছে কিনা দেখার জন্য  বাটন এর অংশ   */
-const uploadStatus =
-document.getElementById(
-"uploadStatus"
-);  /*শেষ লাইন*/
-const homePage =
-document.getElementById(
-"homePage"
-);
+const filePage = document.getElementById("filePage");
+const filePageTitle = document.getElementById("filePageTitle");
+const filePageList = document.getElementById("filePageList");
 
-const subCategoryPage =
-document.getElementById(
-"subCategoryPage"
-);
+const viewerPage = document.getElementById("viewerPage");
+const viewer = document.getElementById("viewer");
+const searchInput = document.getElementById("searchInput");
 
-const subCategoryList =
-document.getElementById(
-"subCategoryList"
-);
-
-const filePage =
-document.getElementById(
-"filePage"
-);
-
-const fileList =
-document.getElementById(
-"fileList"
-);
-
-const viewerPage =
-document.getElementById(
-"viewerPage"
-);
-
-const viewer =
-document.getElementById(
-"viewer"
-);
-
-const searchInput =
-document.getElementById(
-"searchInput"
-);
-  /*change password কে ধরার জন্য Js এ এটা যোগ করা হয়েছে */
-  const changePasswordBtn =
-
-document.getElementById(
-"changePasswordBtn"
-);
-  const uploadPanel =
-document.getElementById(
-"uploadPanel"
-);
-  /*শেষ লাইন  */
-  /*প্রতিটি ফাইল এর পাসওয়ার্ড */
-  const filePassword =
-document.getElementById(
-"filePassword"
-);
-  /*শেষ লাইন*/
-
-let allFiles = [];
-
-let currentCategory = "";
-
-let currentSubCategory = "";
-  /* =========================
-ADMIN PASSWORD
-========================= */ 
-  const menuIcon = document.getElementById("menuIcon");
+const menuIcon = document.getElementById("menuIcon");
 const adminMenu = document.getElementById("adminMenu");
 const adminLoginBtn = document.getElementById("adminLoginBtn");
+const adminSettingsBtn = document.getElementById("adminSettingsBtn");
 const logoutAdminBtn = document.getElementById("logoutAdminBtn");
+const changePasswordBtn = document.getElementById("changePasswordBtn");
+const uploadPanel = document.getElementById("uploadPanel");
+const settingsPanel = document.getElementById("settingsPanel");
 
+const breadcrumbBar = document.getElementById("breadcrumbBar");
+const crumbCat = document.getElementById("crumbCat");
+const crumbCatText = document.getElementById("crumbCatText");
+const crumbSub = document.getElementById("crumbSub");
+const crumbSubText = document.getElementById("crumbSubText");
+
+/* MODAL ELEMENTS */
+const customModalOverlay = document.getElementById("customModalOverlay");
+const modalIcon = document.getElementById("modalIcon");
+const modalTitle = document.getElementById("modalTitle");
+const modalMessage = document.getElementById("modalMessage");
+const modalInput = document.getElementById("modalInput");
+const modalCancelBtn = document.getElementById("modalCancelBtn");
+const modalConfirmBtn = document.getElementById("modalConfirmBtn");
+
+let allFiles = [];
+let currentCategory = "";
+let currentSubCategory = "";
 let isAdminLoggedIn = false;
 
-/* MENU OPEN CLOSE */
+let ADMIN_PASSWORD = localStorage.getItem("adminPassword") || "N@hid53421";
+
+/* =========================
+CUSTOM MODAL SYSTEM (PROMISE-BASED REPLACING ALERT/PROMPT/CONFIRM)
+========================= */
+function showModal({ icon="💬", title="বিজ্ঞপ্তি", message="", showInput=false, inputDefault="", inputType="text", showCancel=false, confirmText="ঠিক আছে", cancelText="বাতিল" }) {
+  return new Promise((resolve) => {
+    modalIcon.textContent = icon;
+    modalTitle.textContent = title;
+    modalMessage.textContent = message;
+    
+    if (showInput) {
+      modalInput.classList.remove("hidden");
+      modalInput.type = inputType;
+      modalInput.value = inputDefault;
+    } else {
+      modalInput.classList.add("hidden");
+    }
+
+    if (showCancel) {
+      modalCancelBtn.classList.remove("hidden");
+      modalCancelBtn.textContent = cancelText;
+    } else {
+      modalCancelBtn.classList.add("hidden");
+    }
+
+    modalConfirmBtn.textContent = confirmText;
+    customModalOverlay.classList.add("active");
+
+    if (showInput) {
+      setTimeout(() => modalInput.focus(), 100);
+    }
+
+    const cleanup = () => {
+      customModalOverlay.classList.remove("active");
+      modalConfirmBtn.onclick = null;
+      modalCancelBtn.onclick = null;
+      modalInput.onkeyup = null;
+    };
+
+    modalConfirmBtn.onclick = () => {
+      const val = showInput ? modalInput.value : true;
+      cleanup();
+      resolve(val);
+    };
+
+    modalCancelBtn.onclick = () => {
+      cleanup();
+      resolve(null);
+    };
+
+    if (showInput) {
+      modalInput.onkeyup = (e) => {
+        if (e.key === "Enter") {
+          const val = modalInput.value;
+          cleanup();
+          resolve(val);
+        }
+      };
+    }
+  });
+}
+
+window.customAlert = function(msg, title="বিজ্ঞপ্তি", icon="ℹ️") {
+  return showModal({ icon, title, message: msg, showCancel: false });
+};
+
+window.customPrompt = function(msg, defaultVal="", isPassword=false, title="ইনপুট দিন", icon="🔐") {
+  return showModal({
+    icon,
+    title,
+    message: msg,
+    showInput: true,
+    inputDefault: defaultVal,
+    inputType: isPassword ? "password" : "text",
+    showCancel: true
+  });
+};
+
+window.customConfirm = function(msg, title="নিশ্চিতকরণ", icon="❓") {
+  return showModal({ icon, title, message: msg, showCancel: true, confirmText: "হ্যাঁ", cancelText: "না" });
+};
+
+/* =========================
+TOAST NOTIFICATION
+========================= */
+function showToast(msg, icon="📁") {
+  const toast = document.getElementById("navToast");
+  document.getElementById("navToastIcon").textContent = icon;
+  document.getElementById("navToastText").textContent = msg;
+  toast.classList.add("show");
+  setTimeout(() => toast.classList.remove("show"), 2000);
+}
+
+/* =========================
+ADMIN MENU & AUTH
+========================= */
 menuIcon.onclick = () => {
   adminMenu.classList.toggle("hidden");
 };
 
-/* ADMIN LOGIN */
-adminLoginBtn.onclick = () => {
-
-const pass = prompt(
-"Enter Admin Password"
-);
-
-if(pass === ADMIN_PASSWORD){
-
-isAdminLoggedIn = true;
-
-uploadPanel.classList.remove(
-"hidden"
-);
-
-changePasswordBtn.classList.remove(
-"hidden"
-);
-
-alert(
-"Admin Access Granted"
-);
-
-}else{
-
-alert(
-"Wrong Password!"
-);
-
-}
-
+adminLoginBtn.onclick = async () => {
+  const pass = await customPrompt("অ্যাডমিন পাসওয়ার্ডটি প্রবেশ করান:", "", true, "অ্যাডমিন লগইন", "🔐");
+  if (pass === null) return;
+  
+  if (pass === ADMIN_PASSWORD) {
+    isAdminLoggedIn = true;
+    uploadPanel.classList.remove("hidden");
+    adminSettingsBtn.classList.remove("hidden");
+    logoutAdminBtn.classList.remove("hidden");
+    changePasswordBtn.classList.remove("hidden");
+    adminLoginBtn.classList.add("hidden");
+    adminMenu.classList.add("hidden");
+    await customAlert("অ্যাডমিন এক্সেস সফল হয়েছে!", "সফল", "✅");
+  } else {
+    await customAlert("ভুল পাসওয়ার্ড! আবার চেষ্টা করুন।", "এরর", "❌");
+  }
 };
 
-/* LOGOUT */
-logoutAdminBtn.onclick = () => {
-
-isAdminLoggedIn = false;
-
-uploadPanel.classList.add(
-"hidden"
-);
-
-changePasswordBtn.classList.add(
-"hidden"
-);
-
-alert(
-"Logged out"
-);
-
+adminSettingsBtn.onclick = () => {
+  settingsPanel.classList.toggle("hidden");
+  adminMenu.classList.add("hidden");
 };
-/* =========================
-ADMIN PASSWORD SYSTEM
-========================= */
 
-let ADMIN_PASSWORD =
-
-localStorage.getItem(
-"adminPassword"
-)
-
-||
-
-"N@hid53421";
-
-/* =========================
-UPLOAD FILE
-========================= */
-
-
-/* FILE READER */
-
-uploadBtn.onclick = async () => {alert("NEW VERSION");
-
-if(!isAdminLoggedIn){
-
-alert(
-"Admin Login Required"
-);
-
-return;
-
-}
-
-const file = fileInput.files[0];
-
-if(!file){
-alert("Select File");
-return;
-}
-
-uploadBtn.disabled = true;
-uploadBtn.textContent = "Uploading...";
-uploadStatus.innerHTML = "Uploading...";
-
-try {
-
-const nameValue =
-fileName.value.trim();
-
-const categoryValue =
-categoryInput.value.trim();
-
-const subCategoryValue =
-subCategoryInput.value.trim();
-  /*প্রতিটি ফাইল এর পাসওয়ার্ড */
-  const passwordValue =
-filePassword.value.trim();
-
-const isProtected =
-passwordValue !== "";
-  /*শেষ লাইন */
-
-if(
-!nameValue ||
-!categoryValue ||
-!subCategoryValue
-){
-throw new Error(
-"সব তথ্য পূরণ করুন"
-);
-}
-
-/* পুরোনো ফাইল আছে কিনা খুঁজে দেখবে */
-
-const { data: existingFile, error: findError } =
-await supabase
-.from("mcqFiles")
-.select("id")
-.eq("Name", nameValue)
-.eq("Category", categoryValue)
-.eq("Subcategory", subCategoryValue)
-.limit(1);
-  const exists = existingFile && existingFile.length > 0;
-const fileId = exists ? existingFile[0].id : null;
-
-if(findError){
-
-throw findError;
-
-}
-
-/* একই storage path ব্যবহার হবে */
-
-const safeName =
-(
-categoryValue +
-"_" +
-subCategoryValue +
-"_" +
-nameValue +
-".html"
-)
-
-.replace(
-/[^a-zA-Z0-9.\-_]/g,
-"_"
-);
-console.log("safeName =", safeName);
-alert(safeName);
-/* Storage Upload */
-
-const { error: uploadError } =
-await supabase.storage
-.from("files")
-.upload(
-safeName,
-file,
-{
-contentType:"text/html",
-upsert:true
-}
-);
-
-if(uploadError){
-
-throw uploadError;
-
-}
-
-/* URL */
-
-const { data:urlData } =
-supabase.storage
-.from("files")
-.getPublicUrl(
-safeName
-);
-
-const fileUrl =
-urlData.publicUrl;
-
-/* Database */
-
-if(exists){
-
-/* Update */
-
-const { error: updateError } =
-await supabase
-.from("mcqFiles")
-.update({
-
-url:fileUrl,
-
-filePassword:passwordValue,
-
-isProtected:isProtected,
-
-created:Date.now()
-
-})
-.eq(
-"id",
-fileId
-);
-
-if(updateError){
-
-throw updateError;
-
-}
-
-uploadStatus.innerHTML =
-"File Updated Successfully";
-
-}else{
-
-/* Insert */
-
-const { error: insertError } =
-await supabase
-.from("mcqFiles")
-.insert([{
-
-Name:nameValue,
-
-Category:categoryValue,
-
-Subcategory:subCategoryValue,
-
-url:fileUrl,
-
-filePassword:passwordValue,
-
-isProtected:isProtected,
-
-created:Date.now()
-
-}]);
-
-if(insertError){
-
-throw insertError;
-
-}
-
-uploadStatus.innerHTML =
-"Uploaded Successfully";
-
-}
-
-/* Clear */
-filePassword.value = "";
-fileInput.value="";
-
-fileName.value="";
-
-categoryInput.value="";
-
-subCategoryInput.value="";
-
-await loadFiles();
-
-setTimeout(()=>{
-
-uploadStatus.innerHTML="";
-
-},2000);
-
-}
-catch(err){
-
-uploadStatus.innerHTML =
-"Error: " +
-err.message;
-
-} finally {
-
-uploadBtn.disabled = false;
-uploadBtn.textContent = "Upload File";
-
-}
-
+logoutAdminBtn.onclick = async () => {
+  isAdminLoggedIn = false;
+  uploadPanel.classList.add("hidden");
+  settingsPanel.classList.add("hidden");
+  adminSettingsBtn.classList.add("hidden");
+  logoutAdminBtn.classList.add("hidden");
+  changePasswordBtn.classList.add("hidden");
+  adminLoginBtn.classList.remove("hidden");
+  adminMenu.classList.add("hidden");
+  await customAlert("আপনি সফলভাবে লগআউট হয়েছেন।", "লগআউট", "🚪");
+};
+
+changePasswordBtn.onclick = async () => {
+  const oldPass = await customPrompt("পুরাতন পাসওয়ার্ড দিন:", "", true, "পাসওয়ার্ড পরিবর্তন", "🔑");
+  if (oldPass === null) return;
+  
+  if (oldPass !== ADMIN_PASSWORD) {
+    await customAlert("পুরাতন পাসওয়ার্ড ভুল!", "এরর", "❌");
+    return;
+  }
+  
+  const newPass = await customPrompt("নতুন পাসওয়ার্ড দিন:", "", true, "পাসওয়ার্ড পরিবর্তন", "🔑");
+  if (!newPass || newPass.trim() === "") {
+    await customAlert("পাসওয়ার্ড ফাঁকা রাখা যাবে না!", "এরর", "⚠️");
+    return;
+  }
+  
+  ADMIN_PASSWORD = newPass.trim();
+  localStorage.setItem("adminPassword", ADMIN_PASSWORD);
+  await customAlert("পাসওয়ার্ড সফলভাবে পরিবর্তন করা হয়েছে!", "সফল", "🎉");
 };
 
 /* =========================
-LOAD FILES
+SETTINGS & CUSTOMIZATION (FONT SIZE, GRID & COLORS)
 ========================= */
+const catFontSizeInput = document.getElementById("catFontSizeInput");
+const subCatFontSizeInput = document.getElementById("subCatFontSizeInput");
+const fileFontSizeInput = document.getElementById("fileFontSizeInput");
 
-async function loadFiles(){
+const gridHomeSelect = document.getElementById("gridHomeSelect");
+const gridSubSelect = document.getElementById("gridSubSelect");
+const gridFileSelect = document.getElementById("gridFileSelect");
 
-homePage.innerHTML = "";
+const colorHomeBg = document.getElementById("colorHomeBg");
+const colorSubBg = document.getElementById("colorSubBg");
+const colorFileBg = document.getElementById("colorFileBg");
+const colorTopbarBg = document.getElementById("colorTopbarBg");
+const colorCardBg = document.getElementById("colorCardBg");
+const colorCardText = document.getElementById("colorCardText");
 
-const { data, error } =
-await supabase
-.from("mcqFiles")
-.select("*");
+function applySettings(settings) {
+  const formatPx = (val, defVal) => {
+    if (val === undefined || val === null || val === "") return defVal + 'px';
+    const num = parseInt(val, 10);
+    return isNaN(num) ? defVal + 'px' : num + 'px';
+  };
 
-if(error){
+  // Font sizes (0 to unlimited custom px)
+  document.documentElement.style.setProperty('--cat-font-size', formatPx(settings.catFontSize, 24));
+  document.documentElement.style.setProperty('--subcat-font-size', formatPx(settings.subCatFontSize, 22));
+  document.documentElement.style.setProperty('--file-font-size', formatPx(settings.fileFontSize, 20));
 
-console.error(error);
+  // Grids
+  const setGrid = (val, defaultMin) => val === 'auto' ? `repeat(auto-fit, minmax(${defaultMin}, 1fr))` : `repeat(${val}, 1fr)`;
+  document.documentElement.style.setProperty('--grid-cols-home', setGrid(settings.gridHome || 'auto', '160px'));
+  document.documentElement.style.setProperty('--grid-cols-sub', setGrid(settings.gridSub || 'auto', '160px'));
+  document.documentElement.style.setProperty('--grid-cols-file', setGrid(settings.gridFile || 'auto', '280px'));
 
-return;
+  // Colors
+  document.documentElement.style.setProperty('--bg-home', settings.colorHomeBg || '#111111');
+  document.documentElement.style.setProperty('--bg-subcat', settings.colorSubBg || '#141414');
+  document.documentElement.style.setProperty('--bg-filepage', settings.colorFileBg || '#161616');
+  document.documentElement.style.setProperty('--topbar-bg', settings.colorTopbarBg || '#1c1c1c');
+  document.documentElement.style.setProperty('--card-bg', settings.colorCardBg || '#222222');
+  document.documentElement.style.setProperty('--card-text', settings.colorCardText || '#ffffff');
 
+  // Update dropdown & color controls
+  if (catFontSizeInput) catFontSizeInput.value = parseInt(settings.catFontSize || '24', 10);
+  if (subCatFontSizeInput) subCatFontSizeInput.value = parseInt(settings.subCatFontSize || '22', 10);
+  if (fileFontSizeInput) fileFontSizeInput.value = parseInt(settings.fileFontSize || '20', 10);
+
+  if (gridHomeSelect) gridHomeSelect.value = settings.gridHome || 'auto';
+  if (gridSubSelect) gridSubSelect.value = settings.gridSub || 'auto';
+  if (gridFileSelect) gridFileSelect.value = settings.gridFile || 'auto';
+
+  if (colorHomeBg) colorHomeBg.value = settings.colorHomeBg || '#111111';
+  if (colorSubBg) colorSubBg.value = settings.colorSubBg || '#141414';
+  if (colorFileBg) colorFileBg.value = settings.colorFileBg || '#161616';
+  if (colorTopbarBg) colorTopbarBg.value = settings.colorTopbarBg || '#1c1c1c';
+  if (colorCardBg) colorCardBg.value = settings.colorCardBg || '#222222';
+  if (colorCardText) colorCardText.value = settings.colorCardText || '#ffffff';
 }
 
-allFiles = data || [];
-
-const categories =
-[...new Set(
-allFiles.map(
-f=>f.Category
-)
-)];
-
-categories.forEach(cat=>{
-
-const card =
-document.createElement("div");
-
-card.className =
-"card";
-
-card.textContent =
-cat;
-
-card.onclick =
-()=>showSubCategories(cat);
-
-homePage.appendChild(
-card
-);
-
-});
-
+function loadAppliedSettings() {
+  const saved = localStorage.getItem("mcqAppCustomSettings");
+  if (saved) {
+    try {
+      applySettings(JSON.parse(saved));
+    } catch(e) { console.error(e); }
+  }
 }
+
+document.getElementById("saveSettingsBtn").onclick = async () => {
+  const settings = {
+    catFontSize: catFontSizeInput.value,
+    subCatFontSize: subCatFontSizeInput.value,
+    fileFontSize: fileFontSizeInput.value,
+    gridHome: gridHomeSelect.value,
+    gridSub: gridSubSelect.value,
+    gridFile: gridFileSelect.value,
+    colorHomeBg: colorHomeBg.value,
+    colorSubBg: colorSubBg.value,
+    colorFileBg: colorFileBg.value,
+    colorTopbarBg: colorTopbarBg.value,
+    colorCardBg: colorCardBg.value,
+    colorCardText: colorCardText.value
+  };
+  
+  localStorage.setItem("mcqAppCustomSettings", JSON.stringify(settings));
+  applySettings(settings);
+  await customAlert("কাস্টমাইজেশন সেটিং সফলভাবে সেভ করা হয়েছে!", "সফল", "💾");
+};
+
+document.getElementById("resetSettingsBtn").onclick = async () => {
+  const confirm = await customConfirm("আপনি কি সকল থিম সেটিং ডিফল্ট অবস্থায় ফিরিয়ে আনতে চান?", "রিসেট করুন");
+  if (!confirm) return;
+
+  localStorage.removeItem("mcqAppCustomSettings");
+  const defaults = {
+    catFontSize: '24', subCatFontSize: '22', fileFontSize: '20',
+    gridHome: 'auto', gridSub: 'auto', gridFile: 'auto',
+    colorHomeBg: '#111111', colorSubBg: '#141414', colorFileBg: '#161616',
+    colorTopbarBg: '#1c1c1c', colorCardBg: '#222222', colorCardText: '#ffffff'
+  };
+  applySettings(defaults);
+  await customAlert("ডিফল্ট থিম পুনরায় সেট করা হয়েছে।", "রিসেট", "🔄");
+};
 
 /* =========================
-SHOW SUB CATEGORY
+UPLOAD FILE (SUPABASE)
 ========================= */
+uploadBtn.onclick = async () => {
+  if (!isAdminLoggedIn) {
+    await customAlert("ফাইল আপলোড করতে অ্যাডমিন লগইন প্রয়োজন!", "এরর", "🔒");
+    return;
+  }
 
-window.showSubCategories =
-function(category){
+  const file = fileInput.files[0];
+  if (!file) {
+    await customAlert("অনুগ্রহ করে একটি HTML ফাইল সিলেক্ট করুন।", "ইনপুট মিসিং", "📁");
+    return;
+  }
 
-currentCategory =
-category;
+  const nameValue = fileName.value.trim();
+  const categoryValue = categoryInput.value.trim();
+  const subCategoryValue = subCategoryInput.value.trim();
+  const passwordValue = filePassword.value.trim();
+  const isProtected = passwordValue !== "";
 
-homePage.classList
-.add("hidden");
+  if (!nameValue || !categoryValue || !subCategoryValue) {
+    await customAlert("সকল তথ্য (File Name, Category, Sub Category) পূরণ করুন।", "এরর", "⚠️");
+    return;
+  }
 
-subCategoryPage
-.classList
-.remove("hidden");
+  uploadBtn.disabled = true;
+  uploadBtn.textContent = "Uploading...";
+  uploadStatus.innerHTML = "Uploading to server...";
 
-subCategoryList
-.innerHTML = "";
+  try {
+    const { data: existingFile, error: findError } = await supabase
+      .from("mcqFiles")
+      .select("id")
+      .eq("Name", nameValue)
+      .eq("Category", categoryValue)
+      .eq("Subcategory", subCategoryValue)
+      .limit(1);
 
-const filtered =
-allFiles.filter(
-f=>f.Category===category
-);
+    if (findError) throw findError;
 
-const subCats =
-[...new Set(
-filtered.map(
-f=>f.Subcategory
-)
-)];
+    const exists = existingFile && existingFile.length > 0;
+    const fileId = exists ? existingFile[0].id : null;
 
-subCats.forEach(sub=>{
+    const safeName = (categoryValue + "_" + subCategoryValue + "_" + nameValue + ".html")
+      .replace(/[^a-zA-Z0-9.\-_]/g, "_");
 
-const card =
-document.createElement("div");
+    const { error: uploadError } = await supabase.storage
+      .from("files")
+      .upload(safeName, file, { contentType: "text/html", upsert: true });
 
-card.className =
-"card";
+    if (uploadError) throw uploadError;
 
-card.textContent =
-sub;
+    const { data: urlData } = supabase.storage.from("files").getPublicUrl(safeName);
+    const fileUrl = urlData.publicUrl;
 
-card.onclick =
-()=>showFiles(sub);
+    // IMAGE ATTACHMENT HANDLING
+    const fileImgInput = document.getElementById("fileImageInput");
+    const fileImgUrlInput = document.getElementById("fileImageUrlInput");
+    const fileImgFile = fileImgInput ? fileImgInput.files[0] : null;
+    const fileImgUrl = fileImgUrlInput ? fileImgUrlInput.value.trim() : "";
+    let finalImageUrl = fileImgUrl;
 
-subCategoryList
-.appendChild(card);
+    if (fileImgFile) {
+      uploadStatus.innerHTML = "Uploading image...";
+      const imgSafeName = "img_" + Date.now() + "_" + fileImgFile.name.replace(/[^a-zA-Z0-9.\-_]/g, "_");
+      const { error: imgUploadError } = await supabase.storage
+        .from("files")
+        .upload(imgSafeName, fileImgFile, { contentType: fileImgFile.type, upsert: true });
 
-});
+      if (!imgUploadError) {
+        const { data: imgUrlData } = supabase.storage.from("files").getPublicUrl(imgSafeName);
+        finalImageUrl = imgUrlData.publicUrl;
+      }
+    }
 
+    if (exists) {
+      const { error: updateError } = await supabase
+        .from("mcqFiles")
+        .update({ url: fileUrl, imageUrl: finalImageUrl, filePassword: passwordValue, isProtected: isProtected, created: Date.now() })
+        .eq("id", fileId);
+      if (updateError) throw updateError;
+      uploadStatus.innerHTML = "✅ File Updated Successfully";
+    } else {
+      const { error: insertError } = await supabase
+        .from("mcqFiles")
+        .insert([{ Name: nameValue, Category: categoryValue, Subcategory: subCategoryValue, url: fileUrl, imageUrl: finalImageUrl, filePassword: passwordValue, isProtected: isProtected, created: Date.now() }]);
+      if (insertError) throw insertError;
+      uploadStatus.innerHTML = "✅ Uploaded Successfully";
+    }
+    if (fileImgInput) fileImgInput.value = "";
+    if (fileImgUrlInput) fileImgUrlInput.value = "";
+
+    filePassword.value = "";
+    fileInput.value = "";
+    fileName.value = "";
+    categoryInput.value = "";
+    subCategoryInput.value = "";
+
+    await loadFiles();
+    setTimeout(() => { uploadStatus.innerHTML = ""; }, 3000);
+
+  } catch (err) {
+    uploadStatus.innerHTML = "❌ Error: " + err.message;
+  } finally {
+    uploadBtn.disabled = false;
+    uploadBtn.textContent = "Upload File";
+  }
 };
 
 /* =========================
-SHOW FILES
+LOAD FILES & RENDER HOME (PAGE 1)
 ========================= */
-
-window.showFiles =
-function(sub){
-
-currentSubCategory =
-sub;
-
-subCategoryPage
-.classList
-.add("hidden");
-
-filePage.classList
-.remove("hidden");
-
-fileList.innerHTML = "";
-
-const filtered =
-allFiles.filter(
-f=>
-
-f.Category===currentCategory
-&&
-f.Subcategory===sub
-
-);
-
-filtered.forEach(file=>{
-
-const div =
-document.createElement("div");
-
-div.className =
-"fileItem";
-
-/* TITLE */
-
-const title =
-document.createElement("div");
-
-title.className =
-"fileTitle";
-
-title.textContent =
-file.Name;
-
-/* ACTION AREA */
-
-const actions =
-document.createElement("div");
-
-actions.className =
-"actionBtns";
-
-/* OPEN BUTTON */
-
-const openBtn =
-document.createElement("button");
-
-openBtn.textContent =
-"Open";
-
-openBtn.onclick = () => {
-
-if(file.isProtected){
-
-const enteredPassword =
-prompt(
-"Enter File Password"
-);
-
-if(
-enteredPassword !==
-file.filePassword
-){
-
-alert(
-"Wrong Password"
-);
-
-return;
-
-}
-
-}
-
-openFile(file.url);
-
-};
-
-/* RENAME BUTTON */
-
-const renameBtn =
-document.createElement("button");
-
-renameBtn.textContent =
-"Rename";
-
-renameBtn.onclick =
-()=>{
-
-renameFile(
-file.id,
-file.Name
-);
-
-};
-
-/* DELETE BUTTON */
-
-const deleteBtn =
-document.createElement("button");
-
-deleteBtn.textContent =
-"Delete";
-
-deleteBtn.onclick =
-()=>{
-
-deleteFile(
-file.id
-);
-
-};
-
-actions.appendChild(
-openBtn
-);
-
-actions.appendChild(
-renameBtn
-);
-
-actions.appendChild(
-deleteBtn
-);
-  /*প্রতিটি ফাইল এর পাসওয়ার্ড */
-  const passBtn =
-document.createElement("button");
-
-passBtn.textContent =
-"Password";
-
-passBtn.onclick =
-()=>{
-
-changeFilePassword(
-file.id
-);
-
-};
-
-actions.appendChild(
-passBtn
-);
-  /*শেষ লাইন */
-div.appendChild(
-title
-);
-
-div.appendChild(
-actions
-);
-
-fileList.appendChild(
-div
-);
-
-});
-
-};
-
-  /*প্রতিটি ফাইল এর পাসওয়ার্ড */
-  window.changeFilePassword =
-async function(id){
-
-if(!isAdminLoggedIn){
-
-alert(
-"Admin Login Required"
-);
-
-return;
-
-}
-
-const newPass =
-prompt(
-"New Password (leave empty for public)"
-);
-
-await supabase
-.from("mcqFiles")
-.update({
-
-filePassword:newPass,
-
-isProtected:newPass !== ""
-
-})
-.eq(
-"id",
-id
-);
-
-alert(
-"Password Updated"
-);
-
-loadFiles();
-
-showFiles(
-currentSubCategory
-);
-
-};
-  /*শেষ লাইন */
-
-/* =========================
-OPEN FILE
-========================= */
-
-window.openFile = function(url){
-
-viewerPage.style.display = "block";
-
-fetch(url)
-  .then(res => res.text())
-  .then(html => {
-
-    const iframeDoc =
-      viewer.contentDocument ||
-      viewer.contentWindow.document;
-
-    iframeDoc.open();
-    iframeDoc.write(html);
-    iframeDoc.close();
-
+async function loadFiles() {
+  homePageGrid.innerHTML = "";
+
+  const { data, error } = await supabase.from("mcqFiles").select("*");
+  if (error) {
+    console.error(error);
+    return;
+  }
+
+  allFiles = data || [];
+  const categories = [...new Set(allFiles.map(f => f.Category))];
+
+  categories.forEach(cat => {
+    const count = allFiles.filter(f => f.Category === cat).length;
+    const card = document.createElement("div");
+    card.className = "card categoryCard";
+    card.innerHTML = `
+      <div class="card-icon">📂</div>
+      <div>${cat}</div>
+      <div class="card-badge">${count} টি কন্টেন্ট</div>
+    `;
+    card.onclick = () => showSubCategories(cat);
+    homePageGrid.appendChild(card);
   });
-
-};
-
-/* =========================
-CLOSE VIEWER
-========================= */
-
-window.closeViewer =
-function(){
-
-viewerPage.style
-.display = "none";
-
-viewer.src =
-"about:blank";
-
-};
-
-/* =========================
-RENAME
-========================= */
-
-window.renameFile =
-async function(id,name){
-  /* রিনেম করতে চাইলে পাসওয়ার্ড চাইবে তার জন্য */
-  /* PASSWORD CHECK */
-
-if(!isAdminLoggedIn){
-
-alert(
-"Admin Login Required"
-);
-
-return;
-
 }
- /*শেষ লাইন  */
 
-const newName =
-prompt(
-"Enter new name",
-name
-);
+/* =========================
+PAGE NAVIGATION FUNCTIONS (SPA SINGLE-PAGE ISOLATION)
+========================= */
+window.goHome = function() {
+  document.body.style.backgroundColor = "var(--bg-home)";
+  homePage.classList.add("active");
+  subCategoryPage.classList.remove("active");
+  filePage.classList.remove("active");
+  
+  crumbCat.classList.add("hidden");
+  crumbSub.classList.add("hidden");
+};
 
-if(!newName) return;
+window.goSubCategory = function() {
+  if (!currentCategory) return goHome();
+  showSubCategories(currentCategory, false);
+};
 
-await supabase
-.from("mcqFiles")
-.update({
-Name:newName
-})
-.eq("id",id);
+/* SHOW SUB CATEGORY (PAGE 2) */
+window.showSubCategories = function(category, triggerToast=true) {
+  currentCategory = category;
+  document.body.style.backgroundColor = "var(--bg-subcat)";
+  
+  if (triggerToast) showToast(`"${category}" ক্যাটাগরিতে প্রবেশ করা হচ্ছে...`, "📂");
 
-loadFiles();
+  // Breadcrumb update
+  crumbCatText.textContent = category;
+  crumbCat.classList.remove("hidden");
+  crumbSub.classList.add("hidden");
 
-showFiles(
-currentSubCategory
-);
+  // Page View Switch
+  homePage.classList.remove("active");
+  filePage.classList.remove("active");
+  subCategoryPage.classList.add("active");
 
+  subCategoryPageTitle.textContent = `📁 ক্যাটাগরি: ${category}`;
+  subCategoryGrid.innerHTML = "";
+
+  const filtered = allFiles.filter(f => f.Category === category);
+  const subCats = [...new Set(filtered.map(f => f.Subcategory))];
+
+  subCats.forEach(sub => {
+    const fileCount = filtered.filter(f => f.Subcategory === sub).length;
+    const card = document.createElement("div");
+    card.className = "card subCategoryCard";
+    card.innerHTML = `
+      <div class="card-icon">📜</div>
+      <div>${sub}</div>
+      <div class="card-badge">${fileCount} টি ফাইল</div>
+    `;
+    card.onclick = () => showFiles(sub);
+    subCategoryGrid.appendChild(card);
+  });
+};
+
+/* SHOW FILES (PAGE 3) */
+window.showFiles = function(sub, triggerToast=true) {
+  currentSubCategory = sub;
+  document.body.style.backgroundColor = "var(--bg-filepage)";
+
+  if (triggerToast) showToast(`"${sub}" সাব-ক্যাটাগরিতে প্রবেশ করা হচ্ছে...`, "📜");
+
+  // Breadcrumb update
+  crumbSubText.textContent = sub;
+  crumbSub.classList.remove("hidden");
+
+  // Page View Switch
+  homePage.classList.remove("active");
+  subCategoryPage.classList.remove("active");
+  filePage.classList.add("active");
+
+  filePageTitle.textContent = `📜 সাব-ক্যাটাগরি: ${sub} (${currentCategory})`;
+  filePageList.innerHTML = "";
+
+  const filtered = allFiles.filter(f => f.Category === currentCategory && f.Subcategory === sub);
+
+  if (filtered.length === 0) {
+    filePageList.innerHTML = `<div style="text-align:center; color:#888; padding:30px;">কোনো ফাইল পাওয়া যায়নি।</div>`;
+    return;
+  }
+
+  filtered.forEach(file => {
+    const div = document.createElement("div");
+    div.className = "fileItem";
+    
+    // Clicking anywhere on card opens file
+    div.onclick = (e) => {
+      // Prevent button click propagation
+      if (e.target.tagName === 'BUTTON') return;
+      handleOpen(file);
+    };
+
+    const flexWrapper = document.createElement("div");
+    flexWrapper.style.cssText = "display:flex; align-items:center; gap:12px; margin-bottom:10px;";
+
+    const imgThumbHtml = file.imageUrl
+      ? `<img src="${file.imageUrl}" alt="${file.Name}" class="file-thumb-img" onerror="this.onerror=null; this.src=''; this.className='hidden';">`
+      : `<div class="file-no-img">${file.isProtected ? '🔐' : '📄'}</div>`;
+
+    flexWrapper.innerHTML = `
+      ${imgThumbHtml}
+      <div style="flex:1;">
+        <div class="fileTitle" style="margin:0;">${file.Name}</div>
+        <div class="fileMeta" style="margin-top:2px;">${file.isProtected ? '🔐 পাসওয়ার্ড সুরক্ষিত' : '🔓 উন্মুক্ত ফাইল'}</div>
+      </div>
+    `;
+
+    div.appendChild(flexWrapper);
+
+    const actions = document.createElement("div");
+    actions.className = "actionBtns";
+
+    const openBtn = document.createElement("button");
+    openBtn.className = "btn-open";
+    openBtn.textContent = "▶ Open File";
+    openBtn.onclick = () => handleOpen(file);
+
+    actions.appendChild(openBtn);
+
+    if (isAdminLoggedIn) {
+      const renameBtn = document.createElement("button");
+      renameBtn.className = "btn-rename";
+      renameBtn.textContent = "✏️ Rename";
+      renameBtn.onclick = () => renameFile(file.id, file.Name);
+
+      const deleteBtn = document.createElement("button");
+      deleteBtn.className = "btn-delete";
+      deleteBtn.textContent = "🗑️ Delete";
+      deleteBtn.onclick = () => deleteFile(file.id);
+
+      const passBtn = document.createElement("button");
+      passBtn.className = "btn-pass";
+      passBtn.textContent = "🔑 Password";
+      passBtn.onclick = () => changeFilePassword(file.id);
+
+      actions.appendChild(renameBtn);
+      actions.appendChild(deleteBtn);
+      actions.appendChild(passBtn);
+    }
+
+    
+    div.appendChild(actions);
+
+    filePageList.appendChild(div);
+  });
 };
 
 /* =========================
-DELETE
+FILE OPEN & PROTECTED HANDLER
 ========================= */
+async function handleOpen(file) {
+  if (file.isProtected) {
+    const enteredPassword = await customPrompt(`"${file.Name}" ফাইলটি খুলতে পাসওয়ার্ড দিন:`, "", true, "পাসওয়ার্ড প্রয়োজন", "🔐");
+    if (enteredPassword === null) return;
 
-window.deleteFile =
-async function(id){
- /* ডিলিট করতে চাইলে পাসওয়ার্ড যাবে তার জন্য */
-  /* PASSWORD CHECK */
-  if(!isAdminLoggedIn){
-
-alert(
-"Admin Login Required"
-);
-
-return;
-
-}
-  /*শেষ লাইন */
-if(
-!confirm(
-"Delete file?"
-)
-)return;
-
-await supabase
-.from("mcqFiles")
-.delete()
-.eq("id",id);
-
-loadFiles();
-
-showFiles(
-currentSubCategory
-);
-
-};
-
-/* =========================
-GO HOME
-========================= */
-
-window.goHome =
-function(){
-
-subCategoryPage
-.classList
-.add("hidden");
-
-homePage.classList
-.remove("hidden");
-
-};
-
-/* =========================
-GO SUB CATEGORY
-========================= */
-
-window.goSubCategory =
-function(){
-
-filePage.classList
-.add("hidden");
-
-subCategoryPage
-.classList
-.remove("hidden");
-
-};
-
-/* =========================
-SEARCH
-========================= */
-
-document
-.getElementById(
-"searchBtn"
-)
-
-.onclick =
-()=>{
-
-const keyword =
-searchInput.value
-.trim()
-.toLowerCase();
-
-if(keyword===""){
-
-loadFiles();
-
-return;
-
-}
-const matched = allFiles.filter(f =>
-  (f.Name || "").toLowerCase().includes(keyword) ||
-  (f.Category || "").toLowerCase().includes(keyword) ||
-  (f.Subcategory || "").toLowerCase().includes(keyword)
-);
-homePage.innerHTML = "";
-
-
-
-matched.forEach(file=>{
-
-const card =
-document.createElement("div");
-
-card.className =
-"card";
-
-card.textContent =
-file.Name;
-
-card.onclick = () => {
+    if (enteredPassword !== file.filePassword) {
+      await customAlert("ভুল পাসওয়ার্ড! আবার চেষ্টা করুন।", "এক্সেস প্রত্যাখ্যাত", "❌");
+      return;
+    }
+  }
+  showToast(`"${file.Name}" ফাইলটি লোড হচ্ছে...`, "📄");
   openFile(file.url);
+}
+
+window.openFile = function(url) {
+  viewerPage.style.display = "block";
+  fetch(url)
+    .then(res => res.text())
+    .then(html => {
+      const iframeDoc = viewer.contentDocument || viewer.contentWindow.document;
+      iframeDoc.open();
+      iframeDoc.write(html);
+      iframeDoc.close();
+    });
 };
 
-homePage.appendChild(
-card
-);
-
-});
-
+window.closeViewer = function() {
+  viewerPage.style.display = "none";
+  viewer.src = "about:blank";
 };
 
 /* =========================
-REFRESH
+FILE ACTIONS (RENAME, DELETE, PASSWORD)
 ========================= */
+window.changeFilePassword = async function(id) {
+  if (!isAdminLoggedIn) {
+    await customAlert("অ্যাডমিন লগইন প্রয়োজন!", "এরর", "🔒");
+    return;
+  }
 
-document
-.getElementById(
-"refreshBtn"
-)
+  const newPass = await customPrompt("নতুন ফাইল পাসওয়ার্ড দিন (ফাঁকা রাখলে সবাই সরাসরি পড়তে পারবে):", "", false, "ফাইল পাসওয়ার্ড পরিবর্তন", "🔑");
+  if (newPass === null) return;
 
-.onclick =
-()=>{
-
-searchInput.value =
-"";
-
-loadFiles();
-
+  const isProt = newPass.trim() !== "";
+  await supabase.from("mcqFiles").update({ filePassword: newPass.trim(), isProtected: isProt }).eq("id", id);
+  await customAlert("ফাইল পাসওয়ার্ড আপডেট করা হয়েছে!", "সফল", "✅");
+  await loadFiles();
+  showFiles(currentSubCategory, false);
 };
-/*এ সমগ্র পাসওয়ার্ড চেইঞ্জ সিস্টেম এর জন্য  */
-  /* =========================
-CHANGE PASSWORD
+
+window.renameFile = async function(id, name) {
+  if (!isAdminLoggedIn) {
+    await customAlert("অ্যাডমিন লগইন প্রয়োজন!", "এরর", "🔒");
+    return;
+  }
+
+  const newName = await customPrompt("নতুন ফাইলের নাম লিখুন:", name, false, "ফাইল রিনেম", "✏️");
+  if (!newName || newName.trim() === "") return;
+
+  await supabase.from("mcqFiles").update({ Name: newName.trim() }).eq("id", id);
+  await customAlert("ফাইলের নাম সফলভাবে পরিবর্তন করা হয়েছে!", "সফল", "✅");
+  await loadFiles();
+  showFiles(currentSubCategory, false);
+};
+
+window.deleteFile = async function(id) {
+  if (!isAdminLoggedIn) {
+    await customAlert("অ্যাডমিন লগইন প্রয়োজন!", "এরর", "🔒");
+    return;
+  }
+
+  const confirmDelete = await customConfirm("আপনি কি নিশ্চিতভাবে এই ফাইলটি মুছে ফেলতে চান?", "ডিলিট নিশ্চিতকরণ", "🗑️");
+  if (!confirmDelete) return;
+
+  await supabase.from("mcqFiles").delete().eq("id", id);
+  await customAlert("ফাইলটি সফলভাবে মুছে ফেলা হয়েছে।", "ডিলেটেড", "✅");
+  await loadFiles();
+  showFiles(currentSubCategory, false);
+};
+
+/* =========================
+SEARCH SYSTEM
 ========================= */
+document.getElementById("searchBtn").onclick = () => {
+  const keyword = searchInput.value.trim().toLowerCase();
+  if (keyword === "") {
+    goHome();
+    loadFiles();
+    return;
+  }
 
-changePasswordBtn.onclick =
-()=>{
+  const matched = allFiles.filter(f =>
+    (f.Name || "").toLowerCase().includes(keyword) ||
+    (f.Category || "").toLowerCase().includes(keyword) ||
+    (f.Subcategory || "").toLowerCase().includes(keyword)
+  );
 
-/* OLD PASSWORD */
+  document.body.style.backgroundColor = "var(--bg-home)";
+  homePage.classList.add("active");
+  subCategoryPage.classList.remove("active");
+  filePage.classList.remove("active");
 
-const oldPass =
+  crumbCat.classList.add("hidden");
+  crumbSub.classList.add("hidden");
 
-prompt(
-"Enter Old Password"
-);
+  homePageGrid.innerHTML = "";
 
-if(
-oldPass !== ADMIN_PASSWORD
-){
+  if (matched.length === 0) {
+    homePageGrid.innerHTML = `<div style="grid-column: 1/-1; text-align:center; color:#aaa; padding:40px;">"${keyword}" এর জন্য কোনো তথ্য পাওয়া যায়নি।</div>`;
+    return;
+  }
 
-alert(
-"Wrong Old Password!"
-);
-
-return;
-
-}
-
-/* NEW PASSWORD */
-
-const newPass =
-
-prompt(
-"Enter New Password"
-);
-
-if(
-!newPass
-||
-newPass.trim()===""
-){
-
-alert(
-"Password Cannot Be Empty"
-);
-
-return;
-
-}
-
-/* SAVE PASSWORD */
-
-ADMIN_PASSWORD =
-newPass;
-
-localStorage.setItem(
-
-"adminPassword",
-
-newPass
-
-);
-
-alert(
-"Password Changed Successfully"
-);
-
+  matched.forEach(file => {
+    const card = document.createElement("div");
+    card.className = "card";
+    card.innerHTML = `
+      <div class="card-icon">📄</div>
+      <div style="font-size:18px; font-weight:bold; color:#ffda6b;">${file.Name}</div>
+      <div class="card-badge">${file.Category} > ${file.Subcategory}</div>
+    `;
+    card.onclick = () => handleOpen(file);
+    homePageGrid.appendChild(card);
+  });
 };
-  /*শেষ লাইন  */
+
+document.getElementById("refreshBtn").onclick = () => {
+  searchInput.value = "";
+  goHome();
+  loadFiles();
+  showToast("ডাটা রিফ্রেশ করা হয়েছে...", "🔄");
+};
+
 /* =========================
 INIT
 ========================= */
-
+loadAppliedSettings();
 loadFiles();
 
 </script>
-
 </body>
-</html> 
+  </html>
