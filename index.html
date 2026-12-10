@@ -1113,12 +1113,30 @@ function applySettings(settings) {
   if (colorCardText) colorCardText.value = settings.colorCardText || '#ffffff';
 }
 
-function loadAppliedSettings() {
+async function loadAppliedSettings() {
   const saved = localStorage.getItem("mcqAppCustomSettings");
   if (saved) {
     try {
       applySettings(JSON.parse(saved));
     } catch(e) { console.error(e); }
+  }
+
+  try {
+    const { data, error } = await supabase
+      .from("mcqSettings")
+      .select("settings")
+      .eq("id", "global_theme")
+      .maybeSingle();
+    
+    if (error) {
+      console.error("Supabase load settings error:", error);
+    } else if (data && data.settings) {
+      const settings = typeof data.settings === 'string' ? JSON.parse(data.settings) : data.settings;
+      localStorage.setItem("mcqAppCustomSettings", JSON.stringify(settings));
+      applySettings(settings);
+    }
+  } catch(e) {
+    console.log("Supabase settings fetch error / fallback to local settings:", e);
   }
 }
 
@@ -1140,7 +1158,22 @@ document.getElementById("saveSettingsBtn").onclick = async () => {
   
   localStorage.setItem("mcqAppCustomSettings", JSON.stringify(settings));
   applySettings(settings);
-  await customAlert("কাস্টমাইজেশন সেটিং সফলভাবে সেভ করা হয়েছে!", "সফল", "💾");
+
+  try {
+    const { error } = await supabase
+      .from("mcqSettings")
+      .upsert({ id: "global_theme", settings: settings }, { onConflict: "id" });
+    
+    if (error) {
+      console.error("Supabase settings upsert error:", error);
+      await customAlert("লোকাল মেমোরিতে সেভ হয়েছে, কিন্তু ক্লাউডে সেভ হতে সমস্যা হয়েছে: " + error.message, "ওয়ার্নিং", "⚠️");
+    } else {
+      await customAlert("কাস্টমাইজেশন সফলভাবে ক্লাউড ডাটাবেজে সেভ হয়েছে! এখন সকল ডিভাইসে এই থিম দেখাবে।", "সফল", "🎉");
+    }
+  } catch(err) {
+    console.error("Supabase sync error:", err);
+    await customAlert("ডাটাবেজ সিঙ্ক এরর: " + err.message, "এরর", "❌");
+  }
 };
 
 document.getElementById("resetSettingsBtn").onclick = async () => {
@@ -1154,6 +1187,13 @@ document.getElementById("resetSettingsBtn").onclick = async () => {
     colorHomeBg: '#111111', colorSubBg: '#141414', colorFileBg: '#161616',
     colorTopbarBg: '#1c1c1c', colorCardBg: '#222222', colorCardText: '#ffffff'
   };
+
+  try {
+    await supabase.from("mcqSettings").delete().eq("id", "global_theme");
+  } catch(e) {
+    console.error("Supabase delete settings error:", e);
+  }
+
   applySettings(defaults);
   await customAlert("ডিফল্ট থিম পুনরায় সেট করা হয়েছে।", "রিসেট", "🔄");
 };
@@ -1908,4 +1948,4 @@ loadFiles();
 
 </script>
 </body>
-  </html>
+      </html>
