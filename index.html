@@ -1274,46 +1274,32 @@ uploadBtn.onclick = async () => {
       }
     }
 
-    const fileData = {
-      Name: nameValue,
-      Category: categoryValue,
-      Subcategory: subCategoryValue,
-      url: fileUrl,
-      imageUrl: finalImageUrl,
-      filePassword: passwordValue,
-      isProtected: isProtected,
-      created: Date.now()
-    };
-
     if (exists) {
+      let updatePayload = { url: fileUrl, imageUrl: finalImageUrl, filePassword: passwordValue, isProtected: isProtected, created: Date.now() };
       let { error: updateError } = await supabase
         .from("mcqFiles")
-        .update(fileData)
+        .update(updatePayload)
         .eq("id", fileId);
-      
-      if (updateError && (updateError.message || "").includes("imageUrl")) {
-        delete fileData.imageUrl;
-        const retry = await supabase
-          .from("mcqFiles")
-          .update(fileData)
-          .eq("id", fileId);
-        updateError = retry.error;
+      if (updateError && updateError.message && updateError.message.includes("imageUrl")) {
+        delete updatePayload.imageUrl;
+        const { error: retryErr } = await supabase.from("mcqFiles").update(updatePayload).eq("id", fileId);
+        if (retryErr) throw retryErr;
+      } else if (updateError) {
+        throw updateError;
       }
-      if (updateError) throw updateError;
       uploadStatus.innerHTML = "✅ File Updated Successfully";
     } else {
+      let insertPayload = { Name: nameValue, Category: categoryValue, Subcategory: subCategoryValue, url: fileUrl, imageUrl: finalImageUrl, filePassword: passwordValue, isProtected: isProtected, created: Date.now() };
       let { error: insertError } = await supabase
         .from("mcqFiles")
-        .insert([fileData]);
-      
-      if (insertError && (insertError.message || "").includes("imageUrl")) {
-        delete fileData.imageUrl;
-        const retry = await supabase
-          .from("mcqFiles")
-          .insert([fileData]);
-        insertError = retry.error;
+        .insert([insertPayload]);
+      if (insertError && insertError.message && insertError.message.includes("imageUrl")) {
+        delete insertPayload.imageUrl;
+        const { error: retryErr } = await supabase.from("mcqFiles").insert([insertPayload]);
+        if (retryErr) throw retryErr;
+      } else if (insertError) {
+        throw insertError;
       }
-      if (insertError) throw insertError;
       uploadStatus.innerHTML = "✅ Uploaded Successfully";
     }
     if (fileImgInput) fileImgInput.value = "";
@@ -1976,4 +1962,4 @@ loadFiles();
 
 </script>
 </body>
-      </html>
+  </html>
