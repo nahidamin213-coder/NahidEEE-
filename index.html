@@ -4,6 +4,18 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>EEE & Job MCQ Library - Advanced System</title>
+<!-- Social Media Share Link Preview (Open Graph & Meta Tags) -->
+<meta name="description" content="Engr.Md.Nahid Amin - EEE & Job MCQ Library, Question Bank & Study Resources.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://nahidamin213-coder.github.io/NahidEEE-/">
+<meta property="og:title" content="EEE & Job MCQ Library - Advanced System">
+<meta property="og:description" content="Engr.Md.Nahid Amin - EEE & Job MCQ Library, Question Bank & Study Resources.">
+<meta property="og:image" content="https://i.postimg.cc/0yyPZ8Fp/image-324dfd24.jpg">
+<meta property="twitter:card" content="summary_large_image">
+<meta property="twitter:url" content="https://nahidamin213-coder.github.io/NahidEEE-/">
+<meta property="twitter:title" content="EEE & Job MCQ Library - Advanced System">
+<meta property="twitter:description" content="Engr.Md.Nahid Amin - EEE & Job MCQ Library, Question Bank & Study Resources.">
+<meta property="twitter:image" content="https://i.postimg.cc/0yyPZ8Fp/image-324dfd24.jpg">
 <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
@@ -832,12 +844,6 @@ window.DEFAULT_VIEWER_CONTROLS_CONTENT = "<!-- ২য় ফাইল - Viewer Cont
 </div>
 
 <script type="module">
-
-function getFileImageUrl(file) {
-  if (!file) return "";
-  return file.imageUrl || file.imageurl || file.ImageUrl || file.image_url || "";
-}
-
 /* =========================
 SUPABASE CONFIG
 ========================= */
@@ -903,6 +909,12 @@ let currentSubCategory = "";
 let isAdminLoggedIn = false;
 
 let ADMIN_PASSWORD = localStorage.getItem("adminPassword") || "N@hid53421";
+
+function getFileImageUrl(file) {
+  if (!file) return "";
+  return file.imageUrl || file.imageurl || file.ImageUrl || file.image_url || "";
+}
+
 
 /* =========================
 CUSTOM MODAL SYSTEM (PROMISE-BASED REPLACING ALERT/PROMPT/CONFIRM)
@@ -1281,7 +1293,7 @@ uploadBtn.onclick = async () => {
     }
 
     if (exists) {
-      let updatePayload = { url: fileUrl, imageUrl: finalImageUrl, filePassword: passwordValue, isProtected: isProtected, created: Date.now() };
+      let updatePayload = { url: fileUrl, imageUrl: finalImageUrl, imageurl: finalImageUrl, filePassword: passwordValue, isProtected: isProtected, created: Date.now() };
       let { error: updateError } = await supabase
         .from("mcqFiles")
         .update(updatePayload)
@@ -1299,7 +1311,7 @@ uploadBtn.onclick = async () => {
       if (updateError) throw updateError;
       uploadStatus.innerHTML = "✅ File Updated Successfully";
     } else {
-      let insertPayload = { Name: nameValue, Category: categoryValue, Subcategory: subCategoryValue, url: fileUrl, imageUrl: finalImageUrl, filePassword: passwordValue, isProtected: isProtected, created: Date.now() };
+      let insertPayload = { Name: nameValue, Category: categoryValue, Subcategory: subCategoryValue, url: fileUrl, imageUrl: finalImageUrl, imageurl: finalImageUrl, filePassword: passwordValue, isProtected: isProtected, created: Date.now() };
       let { error: insertError } = await supabase
         .from("mcqFiles")
         .insert([insertPayload]);
@@ -1368,18 +1380,11 @@ async function loadFiles() {
   const categories = [...new Set(allFiles.map(f => f.Category))];
 
   categories.forEach(cat => {
-    const catFiles = allFiles.filter(f => f.Category === cat);
-    const count = catFiles.length;
-    const firstImgFile = catFiles.find(f => getFileImageUrl(f));
-    const catImgUrl = firstImgFile ? getFileImageUrl(firstImgFile) : "";
-    const iconHtml = catImgUrl
-      ? `<img src="${catImgUrl}" alt="${escapeHtml(cat)}" class="file-thumb-img" style="margin-bottom:8px; width:50px; height:50px; border-radius:10px; object-fit:cover;" onerror="this.onerror=null; this.outerHTML='<div class=\'card-icon\'>📂</div>';">`
-      : `<div class="card-icon">📂</div>`;
-
+    const count = allFiles.filter(f => f.Category === cat).length;
     const card = document.createElement("div");
     card.className = "card categoryCard";
     card.innerHTML = `
-      ${iconHtml}
+      <div class="card-icon">📂</div>
       <div>${escapeHtml(cat)}</div>
       <div class="card-badge">${count} টি কন্টент</div>
     `;
@@ -1436,14 +1441,14 @@ window.showSubCategories = function(category, triggerToast=true) {
     const firstImgFile = subFiles.find(f => getFileImageUrl(f));
     const subImgUrl = firstImgFile ? getFileImageUrl(firstImgFile) : "";
     const iconHtml = subImgUrl
-      ? `<img src="${subImgUrl}" alt="${escapeHtml(sub)}" class="file-thumb-img" style="margin-bottom:8px; width:50px; height:50px; border-radius:10px; object-fit:cover;" onerror="this.onerror=null; this.outerHTML='<div class=\'card-icon\'>📜</div>';">`
+      ? `<img src="${subImgUrl}" alt="${escapeHtml(sub)}" class="file-thumb-img" style="margin-bottom:8px;">`
       : `<div class="card-icon">📜</div>`;
 
     const card = document.createElement("div");
     card.className = "card subCategoryCard";
     card.innerHTML = `
       ${iconHtml}
-      <div>${sub}</div>
+      <div>${escapeHtml(sub)}</div>
       <div class="card-badge">${fileCount} টি ফাইল</div>
     `;
     card.onclick = () => showFiles(sub);
@@ -1493,7 +1498,7 @@ window.showFiles = function(sub, triggerToast=true) {
 
     const imgUrl = getFileImageUrl(file);
     const imgThumbHtml = imgUrl
-      ? `<img src="${imgUrl}" alt="${file.Name}" class="file-thumb-img" onerror="this.onerror=null; this.outerHTML='<div class=\'file-no-img\'>${file.isProtected ? '🔐' : '📄'}</div>';">`
+      ? `<img src="${imgUrl}" alt="${file.Name}" class="file-thumb-img" onerror="this.onerror=null; this.src=''; this.className='hidden';">`
       : `<div class="file-no-img">${file.isProtected ? '🔐' : '📄'}</div>`;
 
     flexWrapper.innerHTML = `
@@ -1990,4 +1995,4 @@ loadFiles();
 
 </script>
 </body>
-      </html>
+  </html>
