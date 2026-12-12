@@ -832,6 +832,12 @@ window.DEFAULT_VIEWER_CONTROLS_CONTENT = "<!-- ২য় ফাইল - Viewer Cont
 </div>
 
 <script type="module">
+
+function getFileImageUrl(file) {
+  if (!file) return "";
+  return file.imageUrl || file.imageurl || file.ImageUrl || file.image_url || "";
+}
+
 /* =========================
 SUPABASE CONFIG
 ========================= */
@@ -1275,31 +1281,17 @@ uploadBtn.onclick = async () => {
     }
 
     if (exists) {
-      let updatePayload = { url: fileUrl, imageUrl: finalImageUrl, filePassword: passwordValue, isProtected: isProtected, created: Date.now() };
-      let { error: updateError } = await supabase
+      const { error: updateError } = await supabase
         .from("mcqFiles")
-        .update(updatePayload)
+        .update({ url: fileUrl, imageUrl: finalImageUrl, imageurl: finalImageUrl, filePassword: passwordValue, isProtected: isProtected, created: Date.now() })
         .eq("id", fileId);
-      if (updateError && updateError.message && updateError.message.includes("imageUrl")) {
-        delete updatePayload.imageUrl;
-        const { error: retryErr } = await supabase.from("mcqFiles").update(updatePayload).eq("id", fileId);
-        if (retryErr) throw retryErr;
-      } else if (updateError) {
-        throw updateError;
-      }
+      if (updateError) throw updateError;
       uploadStatus.innerHTML = "✅ File Updated Successfully";
     } else {
-      let insertPayload = { Name: nameValue, Category: categoryValue, Subcategory: subCategoryValue, url: fileUrl, imageUrl: finalImageUrl, filePassword: passwordValue, isProtected: isProtected, created: Date.now() };
-      let { error: insertError } = await supabase
+      const { error: insertError } = await supabase
         .from("mcqFiles")
-        .insert([insertPayload]);
-      if (insertError && insertError.message && insertError.message.includes("imageUrl")) {
-        delete insertPayload.imageUrl;
-        const { error: retryErr } = await supabase.from("mcqFiles").insert([insertPayload]);
-        if (retryErr) throw retryErr;
-      } else if (insertError) {
-        throw insertError;
-      }
+        .insert([{ Name: nameValue, Category: categoryValue, Subcategory: subCategoryValue, url: fileUrl, imageUrl: finalImageUrl, imageurl: finalImageUrl, filePassword: passwordValue, isProtected: isProtected, created: Date.now() }]);
+      if (insertError) throw insertError;
       uploadStatus.innerHTML = "✅ Uploaded Successfully";
     }
     if (fileImgInput) fileImgInput.value = "";
@@ -1355,11 +1347,18 @@ async function loadFiles() {
   const categories = [...new Set(allFiles.map(f => f.Category))];
 
   categories.forEach(cat => {
-    const count = allFiles.filter(f => f.Category === cat).length;
+    const catFiles = allFiles.filter(f => f.Category === cat);
+    const count = catFiles.length;
+    const firstImgFile = catFiles.find(f => getFileImageUrl(f));
+    const catImgUrl = firstImgFile ? getFileImageUrl(firstImgFile) : "";
+    const iconHtml = catImgUrl
+      ? `<img src="${catImgUrl}" alt="${escapeHtml(cat)}" class="file-thumb-img" style="margin-bottom:8px; width:50px; height:50px; border-radius:10px; object-fit:cover;" onerror="this.onerror=null; this.outerHTML='<div class=\'card-icon\'>📂</div>';">`
+      : `<div class="card-icon">📂</div>`;
+
     const card = document.createElement("div");
     card.className = "card categoryCard";
     card.innerHTML = `
-      <div class="card-icon">📂</div>
+      ${iconHtml}
       <div>${escapeHtml(cat)}</div>
       <div class="card-badge">${count} টি কন্টент</div>
     `;
@@ -1411,11 +1410,18 @@ window.showSubCategories = function(category, triggerToast=true) {
   const subCats = [...new Set(filtered.map(f => f.Subcategory))];
 
   subCats.forEach(sub => {
-    const fileCount = filtered.filter(f => f.Subcategory === sub).length;
+    const subFiles = filtered.filter(f => f.Subcategory === sub);
+    const fileCount = subFiles.length;
+    const firstImgFile = subFiles.find(f => getFileImageUrl(f));
+    const subImgUrl = firstImgFile ? getFileImageUrl(firstImgFile) : "";
+    const iconHtml = subImgUrl
+      ? `<img src="${subImgUrl}" alt="${escapeHtml(sub)}" class="file-thumb-img" style="margin-bottom:8px; width:50px; height:50px; border-radius:10px; object-fit:cover;" onerror="this.onerror=null; this.outerHTML='<div class=\'card-icon\'>📜</div>';">`
+      : `<div class="card-icon">📜</div>`;
+
     const card = document.createElement("div");
     card.className = "card subCategoryCard";
     card.innerHTML = `
-      <div class="card-icon">📜</div>
+      ${iconHtml}
       <div>${sub}</div>
       <div class="card-badge">${fileCount} টি ফাইল</div>
     `;
@@ -1464,8 +1470,9 @@ window.showFiles = function(sub, triggerToast=true) {
     const flexWrapper = document.createElement("div");
     flexWrapper.style.cssText = "display:flex; align-items:center; gap:12px; margin-bottom:10px;";
 
-    const imgThumbHtml = file.imageUrl
-      ? `<img src="${file.imageUrl}" alt="${file.Name}" class="file-thumb-img" onerror="this.onerror=null; this.src=''; this.className='hidden';">`
+    const imgUrl = getFileImageUrl(file);
+    const imgThumbHtml = imgUrl
+      ? `<img src="${imgUrl}" alt="${file.Name}" class="file-thumb-img" onerror="this.onerror=null; this.outerHTML='<div class=\'file-no-img\'>${file.isProtected ? '🔐' : '📄'}</div>';">`
       : `<div class="file-no-img">${file.isProtected ? '🔐' : '📄'}</div>`;
 
     flexWrapper.innerHTML = `
@@ -1962,4 +1969,4 @@ loadFiles();
 
 </script>
 </body>
-  </html>
+      </html>
