@@ -1274,17 +1274,45 @@ uploadBtn.onclick = async () => {
       }
     }
 
+    const fileData = {
+      Name: nameValue,
+      Category: categoryValue,
+      Subcategory: subCategoryValue,
+      url: fileUrl,
+      imageUrl: finalImageUrl,
+      filePassword: passwordValue,
+      isProtected: isProtected,
+      created: Date.now()
+    };
+
     if (exists) {
-      const { error: updateError } = await supabase
+      let { error: updateError } = await supabase
         .from("mcqFiles")
-        .update({ url: fileUrl, imageUrl: finalImageUrl, filePassword: passwordValue, isProtected: isProtected, created: Date.now() })
+        .update(fileData)
         .eq("id", fileId);
+      
+      if (updateError && (updateError.message || "").includes("imageUrl")) {
+        delete fileData.imageUrl;
+        const retry = await supabase
+          .from("mcqFiles")
+          .update(fileData)
+          .eq("id", fileId);
+        updateError = retry.error;
+      }
       if (updateError) throw updateError;
       uploadStatus.innerHTML = "✅ File Updated Successfully";
     } else {
-      const { error: insertError } = await supabase
+      let { error: insertError } = await supabase
         .from("mcqFiles")
-        .insert([{ Name: nameValue, Category: categoryValue, Subcategory: subCategoryValue, url: fileUrl, imageUrl: finalImageUrl, filePassword: passwordValue, isProtected: isProtected, created: Date.now() }]);
+        .insert([fileData]);
+      
+      if (insertError && (insertError.message || "").includes("imageUrl")) {
+        delete fileData.imageUrl;
+        const retry = await supabase
+          .from("mcqFiles")
+          .insert([fileData]);
+        insertError = retry.error;
+      }
       if (insertError) throw insertError;
       uploadStatus.innerHTML = "✅ Uploaded Successfully";
     }
