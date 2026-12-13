@@ -1348,7 +1348,7 @@ uploadBtn.onclick = async () => {
 };
 
 /* =========================
-LOAD FILES & RENDER HOME (PAGE 1)
+LOAD FILES & RENDER HOME (PAGE 1) - UPDATED
 ========================= */
 async function loadFiles() {
   homePageGrid.innerHTML = "";
@@ -1376,23 +1376,32 @@ async function loadFiles() {
   // Index all uploaded files for search in background
   indexAllFilesForSearch();
 
-
   const categories = [...new Set(allFiles.map(f => f.Category))];
 
   categories.forEach(cat => {
-    const count = allFiles.filter(f => f.Category === cat).length;
+    const catFiles = allFiles.filter(f => f.Category === cat);
+    const count = catFiles.length;
+    
+    // ক্যাটাগরির অন্তর্ভুক্ত ফাইলে ছবি/URL থাকলে তা খুঁজে বের করবে
+    const firstImgFile = catFiles.find(f => getFileImageUrl(f));
+    const catImgUrl = firstImgFile ? getFileImageUrl(firstImgFile) : "";
+    
+    // ছবি থাকলে কাস্টম ছবি (URL) দেখাবে, অন্যথায় ডিফল্ট (📂) আইকন বজায় থাকবে
+    const iconHtml = catImgUrl
+      ? `<img src="${catImgUrl}" alt="${escapeHtml(cat)}" class="file-thumb-img" style="margin-bottom:8px;">`
+      : `<div class="card-icon">📂</div>`;
+
     const card = document.createElement("div");
     card.className = "card categoryCard";
     card.innerHTML = `
-      <div class="card-icon">📂</div>
+      ${iconHtml}
       <div>${escapeHtml(cat)}</div>
-      <div class="card-badge">${count} টি কন্টент</div>
+      <div class="card-badge">${count} টি কন্টেন্ট</div>
     `;
     card.onclick = () => showSubCategories(cat);
     homePageGrid.appendChild(card);
   });
 }
-
 
 /* =========================
 PAGE NAVIGATION FUNCTIONS (SPA SINGLE-PAGE ISOLATION)
