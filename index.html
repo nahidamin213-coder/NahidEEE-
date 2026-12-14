@@ -2,6 +2,7 @@
 <html lang="bn">
 <head>
 <meta charset="UTF-8">
+<meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>EEE & Job MCQ Library - Advanced System</title>
 <!-- Social Media Share Link Preview (Open Graph & Meta Tags) -->
@@ -251,7 +252,27 @@ button:active {
   transform: scale(1.05);
 }
 
+
 .file-thumb-img {
+  width: 65px;
+  height: 65px;
+  object-fit: cover;
+  border-radius: 10px;
+  border: 1px solid rgba(255,255,255,0.2);
+  box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+  background-color: #2a2a2a;
+  display: block;
+  margin: 0 auto;
+}
+.card-img-wrapper {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 65px;
+}
+
+.file-thumb-img-old {
   width: 55px;
   height: 55px;
   object-fit: cover;
@@ -912,7 +933,19 @@ let ADMIN_PASSWORD = localStorage.getItem("adminPassword") || "N@hid53421";
 
 function getFileImageUrl(file) {
   if (!file) return "";
-  return file.imageUrl || file.imageurl || file.ImageUrl || file.image_url || "";
+  let url = file.imageUrl || file.imageurl || file.ImageUrl || file.image_url || file.image || file.thumbnail || file.thumb || "";
+  if (!url) {
+    if (file.id) url = localStorage.getItem("file_img_id_" + file.id) || "";
+    if (!url && file.Name) url = localStorage.getItem("file_img_name_" + file.Name) || "";
+    if (!url && file.Category && file.Subcategory && file.Name) {
+      url = localStorage.getItem("file_img_path_" + file.Category + "_" + file.Subcategory + "_" + file.Name) || "";
+    }
+  }
+  if (!url && file.embeddedContent) {
+    const match = file.embeddedContent.match(/<img[^>]+src=["']([^"']+)["']/i) || file.embeddedContent.match(/og:image["']?\s+content=["']([^"']+)["']/i);
+    if (match && match[1]) url = match[1];
+  }
+  return url ? url.trim() : "";
 }
 
 
@@ -1278,6 +1311,16 @@ uploadBtn.onclick = async () => {
     const fileImgFile = fileImgInput ? fileImgInput.files[0] : null;
     const fileImgUrl = fileImgUrlInput ? fileImgUrlInput.value.trim() : "";
     let finalImageUrl = fileImgUrl;
+    // LOCAL IMAGE CACHE PERSISTENCE
+    if (finalImageUrl) {
+      if (nameValue) localStorage.setItem("file_img_name_" + nameValue, finalImageUrl);
+      if (categoryValue && subCategoryValue && nameValue) {
+        localStorage.setItem("file_img_path_" + categoryValue + "_" + subCategoryValue + "_" + nameValue, finalImageUrl);
+      }
+      if (categoryValue) localStorage.setItem("cat_img_" + categoryValue, finalImageUrl);
+      if (categoryValue && subCategoryValue) localStorage.setItem("sub_img_" + categoryValue + "_" + subCategoryValue, finalImageUrl);
+    }
+
 
     if (fileImgFile) {
       uploadStatus.innerHTML = "Uploading image...";
@@ -1381,12 +1424,17 @@ async function loadFiles() {
     const count = catFiles.length;
     
     // ক্যাটাগরির অন্তর্ভুক্ত কোনো ফাইলে কাস্টম ইমেজ/URL থাকলে তা খুঁজে বের করবে
-    const firstImgFile = catFiles.find(f => getFileImageUrl(f));
-    const catImgUrl = firstImgFile ? getFileImageUrl(firstImgFile) : "";
+    let catImgUrl = localStorage.getItem("cat_img_" + cat) || "";
+    if (!catImgUrl) {
+      const firstImgFile = catFiles.find(f => getFileImageUrl(f));
+      catImgUrl = firstImgFile ? getFileImageUrl(firstImgFile) : "";
+    }
     
-    // ইমেজের URL থাকলে ছবি দেখাবে, না থাকলে ডিফল্ট 📂 দেখাবে
     const iconHtml = catImgUrl
-      ? `<img src="${catImgUrl}" alt="${escapeHtml(cat)}" class="file-thumb-img" style="margin-bottom:8px;">`
+      ? `<div class="card-img-wrapper" style="margin-bottom:8px;">
+           <img src="${escapeHtml(catImgUrl)}" alt="${escapeHtml(cat)}" class="file-thumb-img" referrerpolicy="no-referrer" loading="lazy" onerror="this.style.display='none'; if(this.nextElementSibling) this.nextElementSibling.style.display='flex';">
+           <div class="card-icon" style="display:none;">📂</div>
+         </div>`
       : `<div class="card-icon">📂</div>`;
 
     const card = document.createElement("div");
@@ -1444,10 +1492,16 @@ window.showSubCategories = function(category, triggerToast=true) {
   subCats.forEach(sub => {
     const subFiles = filtered.filter(f => f.Subcategory === sub);
     const fileCount = subFiles.length;
-    const firstImgFile = subFiles.find(f => getFileImageUrl(f));
-    const subImgUrl = firstImgFile ? getFileImageUrl(firstImgFile) : "";
+    let subImgUrl = localStorage.getItem("sub_img_" + category + "_" + sub) || "";
+    if (!subImgUrl) {
+      const firstImgFile = subFiles.find(f => getFileImageUrl(f));
+      subImgUrl = firstImgFile ? getFileImageUrl(firstImgFile) : "";
+    }
     const iconHtml = subImgUrl
-      ? `<img src="${subImgUrl}" alt="${escapeHtml(sub)}" class="file-thumb-img" style="margin-bottom:8px;">`
+      ? `<div class="card-img-wrapper" style="margin-bottom:8px;">
+           <img src="${escapeHtml(subImgUrl)}" alt="${escapeHtml(sub)}" class="file-thumb-img" referrerpolicy="no-referrer" loading="lazy" onerror="this.style.display='none'; if(this.nextElementSibling) this.nextElementSibling.style.display='flex';">
+           <div class="card-icon" style="display:none;">📜</div>
+         </div>`
       : `<div class="card-icon">📜</div>`;
 
     const card = document.createElement("div");
@@ -1504,8 +1558,11 @@ window.showFiles = function(sub, triggerToast=true) {
 
     const imgUrl = getFileImageUrl(file);
     const imgThumbHtml = imgUrl
-      ? `<img src="${imgUrl}" alt="${file.Name}" class="file-thumb-img" onerror="this.onerror=null; this.src=''; this.className='hidden';">`
-      : `<div class="file-no-img">${file.isProtected ? '🔐' : '📄'}</div>`;
+      ? `<div style="position:relative; width:55px; height:55px; flex-shrink:0;">
+           <img src="${escapeHtml(imgUrl)}" alt="${escapeHtml(file.Name)}" class="file-thumb-img" referrerpolicy="no-referrer" loading="lazy" onerror="this.style.display='none'; if(this.nextElementSibling) this.nextElementSibling.style.display='flex';" style="width:55px; height:55px; object-fit:cover; border-radius:8px;">
+           <div class="file-no-img" style="display:none; width:55px; height:55px; align-items:center; justify-content:center; background:#2a2a2a; border-radius:8px; font-size:24px;">${file.isProtected ? '🔐' : '📄'}</div>
+         </div>`
+      : `<div class="file-no-img" style="width:55px; height:55px; display:flex; align-items:center; justify-content:center; background:#2a2a2a; border-radius:8px; font-size:24px;">${file.isProtected ? '🔐' : '📄'}</div>`;
 
     flexWrapper.innerHTML = `
       ${imgThumbHtml}
@@ -1925,8 +1982,16 @@ async function performCombinedSearch() {
   matchedFiles.forEach(file => {
     const card = document.createElement("div");
     card.className = "card";
+    const searchImgUrl = getFileImageUrl(file);
+    const searchIconHtml = searchImgUrl
+      ? `<div class="card-img-wrapper" style="margin-bottom:8px;">
+           <img src="${escapeHtml(searchImgUrl)}" alt="${escapeHtml(file.Name)}" class="file-thumb-img" referrerpolicy="no-referrer" loading="lazy" onerror="this.style.display='none'; if(this.nextElementSibling) this.nextElementSibling.style.display='flex';">
+           <div class="card-icon" style="display:none;">📄</div>
+         </div>`
+      : `<div class="card-icon">📄</div>`;
+
     card.innerHTML = `
-      <div class="card-icon">📄</div>
+      ${searchIconHtml}
       <div style="font-size:18px; font-weight:bold; color:#ffda6b;">${escapeHtml(file.Name)}</div>
       <div class="card-badge">${escapeHtml(file.Category)} > ${escapeHtml(file.Subcategory)}</div>
     `;
