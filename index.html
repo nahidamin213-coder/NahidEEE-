@@ -931,9 +931,41 @@ let isAdminLoggedIn = false;
 
 let ADMIN_PASSWORD = localStorage.getItem("adminPassword") || "N@hid53421";
 
+function getCleanFileUrl(rawUrl) {
+  if (!rawUrl || typeof rawUrl !== "string") return rawUrl || "";
+  return rawUrl.split('#img=')[0].split('|img=')[0];
+}
+
 function getFileImageUrl(file) {
   if (!file) return "";
+  
+  // 1. Check direct database properties if schema has them
   let url = file.imageUrl || file.imageurl || file.ImageUrl || file.image_url || file.image || file.thumbnail || file.thumb || "";
+  
+  // 2. Check hash fragment in file.url (#img=... or |img=...) - Persistent across all devices via Supabase DB!
+  if (!url && file.url && typeof file.url === "string" && (file.url.includes("#img=") || file.url.includes("|img="))) {
+    const hashPart = file.url.includes("#img=") ? file.url.split("#img=")[1] : file.url.split("|img=")[1];
+    if (hashPart) {
+      try {
+        url = decodeURIComponent(hashPart.split("&")[0]);
+      } catch (e) {
+        url = hashPart.split("&")[0];
+      }
+    }
+  }
+
+  // 3. Check extracted image from HTML content
+  if (!url && file.extractedImageUrl) {
+    url = file.extractedImageUrl;
+  }
+
+  // 4. Check embedded HTML content
+  if (!url && file.embeddedContent) {
+    const match = file.embeddedContent.match(/<img[^>]+src=["']([^"']+)["']/i) || file.embeddedContent.match(/og:image["']?\s+content=["']([^"']+)["']/i);
+    if (match && match[1]) url = match[1];
+  }
+
+  // 5. Local storage fallback (device local)
   if (!url) {
     if (file.id) url = localStorage.getItem("file_img_id_" + file.id) || "";
     if (!url && file.Name) url = localStorage.getItem("file_img_name_" + file.Name) || "";
@@ -941,10 +973,7 @@ function getFileImageUrl(file) {
       url = localStorage.getItem("file_img_path_" + file.Category + "_" + file.Subcategory + "_" + file.Name) || "";
     }
   }
-  if (!url && file.embeddedContent) {
-    const match = file.embeddedContent.match(/<img[^>]+src=["']([^"']+)["']/i) || file.embeddedContent.match(/og:image["']?\s+content=["']([^"']+)["']/i);
-    if (match && match[1]) url = match[1];
-  }
+
   return url ? url.trim() : "";
 }
 
@@ -1335,8 +1364,10 @@ uploadBtn.onclick = async () => {
       }
     }
 
+    const storedUrl = finalImageUrl ? (fileUrl.split('#img=')[0] + '#img=' + encodeURIComponent(finalImageUrl)) : fileUrl;
+
     if (exists) {
-      let updatePayload = { url: fileUrl, imageUrl: finalImageUrl, imageurl: finalImageUrl, filePassword: passwordValue, isProtected: isProtected, created: Date.now() };
+      let updatePayload = { url: storedUrl, imageUrl: finalImageUrl, imageurl: finalImageUrl, filePassword: passwordValue, isProtected: isProtected, created: Date.now() };
       let { error: updateError } = await supabase
         .from("mcqFiles")
         .update(updatePayload)
@@ -1354,7 +1385,7 @@ uploadBtn.onclick = async () => {
       if (updateError) throw updateError;
       uploadStatus.innerHTML = "✅ File Updated Successfully";
     } else {
-      let insertPayload = { Name: nameValue, Category: categoryValue, Subcategory: subCategoryValue, url: fileUrl, imageUrl: finalImageUrl, imageurl: finalImageUrl, filePassword: passwordValue, isProtected: isProtected, created: Date.now() };
+      let insertPayload = { Name: nameValue, Category: categoryValue, Subcategory: subCategoryValue, url: storedUrl, imageUrl: finalImageUrl, imageurl: finalImageUrl, filePassword: passwordValue, isProtected: isProtected, created: Date.now() };
       let { error: insertError } = await supabase
         .from("mcqFiles")
         .insert([insertPayload]);
@@ -1681,7 +1712,7 @@ window.displayInViewer = function(urlOrContent, questionNumber = null) {
     return;
   }
 
-  fetch(urlOrContent)
+  fetch(typeof urlOrContent === 'string' ? getCleanFileUrl(urlOrContent) : urlOrContent)
     .then(res => res.text())
     .then(html => renderAndScroll(html))
     .catch(err => {
@@ -1727,7 +1758,7 @@ async function handleOpen(file) {
   if (file.embeddedContent) {
     window.displayInViewer(file.embeddedContent);
   } else {
-    window.displayInViewer(file.url);
+    window.displayInViewer(getCleanFileUrl(file.url));
   }
 }
 window.handleOpen = handleOpen;
@@ -1865,7 +1896,14 @@ async function indexSingleFile(file) {
   if (!file.url || file.url === '#' || file.url === '') return null;
 
   try {
-    const res = await fetch(file.url);
+    const cleanUrl = getCleanFileUrl(file.url);
+    const res = await fetch(cleanUrl);
+    if (!res.ok) return null;
+    const htmlText = await res.text();
+    const metaMatch = htmlText.match(/<meta\s+property=["']og:image["']\s+content=["']([^"']+)["']/i) || htmlText.match(/<img[^>]+src=["']([^"']+)["']/i);
+    if (metaMatch && metaMatch[1]) {
+      file.extractedImageUrl = metaMatch[1];
+    }
     if (!res.ok) return null;
     const htmlText = await res.text();
     const questions = extractQuestionsFromHTML(htmlText);
@@ -2037,7 +2075,7 @@ async function handleOpenQuestion(file, questionNumber) {
     }
   }
   showToast(`"${file.Name}" ফাইল লোড হচ্ছে...`, "📄");
-  openFileWithScroll(file.url || file.embeddedContent, questionNumber);
+  openFileWithScroll(getCleanFileUrl(file.url) || file.embeddedContent, questionNumber);
 }
 
 // Helper to open file URL/content and scroll to target question number
@@ -2066,4 +2104,4 @@ loadFiles();
 
 </script>
 </body>
-      </html>
+  </html>
