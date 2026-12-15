@@ -631,6 +631,24 @@ input[type="text"]:focus, select:focus {
 }
 
 .hidden { display: none !important; }
+
+/* ================= SOCIAL COMMUNITY PANEL (ADDITIVE) ================= */
+#communityLauncher{position:fixed;right:14px;bottom:16px;z-index:4000;border:0;border-radius:30px;padding:12px 17px;background:#0b8f67;color:#fff;font-weight:700;box-shadow:0 5px 20px #0008;cursor:pointer}
+#communityPanel{position:fixed;right:12px;bottom:72px;width:min(440px,calc(100vw - 24px));max-height:76vh;overflow:auto;z-index:4001;background:#171b22;color:#fff;border:1px solid #4b5563;border-radius:15px;padding:14px;box-shadow:0 10px 35px #000b;display:none}
+#communityPanel.open{display:block}
+#communityPanel input,#communityPanel textarea,#communityPanel select{width:100%;padding:9px;border-radius:8px;border:1px solid #56616f;background:#0e1218;color:#fff;margin:5px 0}
+#communityPanel textarea{min-height:72px;resize:vertical}
+.community-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.community-btn{border:0;border-radius:8px;padding:8px 11px;background:#2563eb;color:white;cursor:pointer;font-weight:600}
+.community-btn.secondary{background:#374151}.community-btn.danger{background:#b91c1c}
+.community-stat{display:inline-block;background:#263344;border-radius:8px;padding:7px 10px;margin:4px 3px 8px 0;font-size:13px}
+.community-comment{background:#222a35;border:1px solid #394657;border-radius:10px;padding:10px;margin:8px 0}
+.community-comment small{color:#b6c3d2}.community-comment p{white-space:pre-wrap;overflow-wrap:anywhere;margin:7px 0}
+.community-reply{margin-left:18px;border-left:2px solid #64748b;padding-left:9px}
+.community-admin-options{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:10px}
+.community-admin-options label{display:flex;align-items:center;gap:6px;background:#242b35;padding:7px;border-radius:7px;margin:0;color:#eee;font-size:13px}
+.community-admin-options input{width:auto;margin:0}
+@media(max-width:480px){#communityPanel{right:6px;bottom:68px;width:calc(100vw - 12px);max-height:78vh}#communityLauncher{right:9px;bottom:10px}}
 </style>
 
 <script>
@@ -822,6 +840,47 @@ window.DEFAULT_VIEWER_CONTROLS_CONTENT = "<!-- ২য় ফাইল - Viewer Cont
   <button class="closeBtn" onclick="closeViewer()">❌ Close</button>
   <iframe id="viewer"></iframe>
 </div>
+
+<!-- COMMUNITY / SOCIAL FEATURES (ADDITIVE) -->
+<button id="communityLauncher" type="button">💬 Community</button>
+<section id="communityPanel" aria-label="Community panel">
+  <div class="community-row" style="justify-content:space-between;">
+    <strong style="font-size:18px;color:#ffda6b;">🌐 পাঠক কমিউনিটি</strong>
+    <button type="button" class="community-btn secondary" id="communityClose">✕</button>
+  </div>
+  <div id="communityStatus" style="font-size:12px;color:#cbd5e1;margin:5px 0;">কমিউনিটি তথ্য লোড হচ্ছে...</div>
+  <div id="communityStats"></div>
+  <div class="community-row">
+    <button type="button" class="community-btn" id="communityLikeBtn">👍 লাইক</button>
+    <button type="button" class="community-btn secondary" id="communityShareBtn">🔗 শেয়ার</button>
+    <select id="communityScope" aria-label="আলোচনার ধরন" style="flex:1;min-width:130px;">
+      <option value="site">পুরো ওয়েবসাইট</option>
+    </select>
+  </div>
+  <label for="communityName">আপনার প্রদর্শিত নাম</label>
+  <input id="communityName" maxlength="40" placeholder="নাম লিখুন (যেমন: Nahid)">
+  <label for="communityText">মন্তব্য লিখুন</label>
+  <textarea id="communityText" maxlength="1500" placeholder="আপনার মতামত লিখুন..."></textarea>
+  <button type="button" class="community-btn" id="communityPostBtn">➤ মন্তব্য প্রকাশ করুন</button>
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-top:14px;">
+    <strong>💬 মন্তব্য ও উত্তর</strong><button type="button" class="community-btn secondary" id="communityReload">↻</button>
+  </div>
+  <div id="communityComments"><small>মন্তব্য লোড হচ্ছে...</small></div>
+  <div id="communityAdminSettings" style="display:none;border-top:1px solid #475569;margin-top:12px;padding-top:10px;">
+    <strong style="color:#ffda6b;">⚙️ কমিউনিটি সেটিংস (এই ব্রাউজারে)</strong>
+    <div class="community-admin-options">
+      <label><input type="checkbox" data-social-setting="likes"> লাইক</label>
+      <label><input type="checkbox" data-social-setting="comments"> মন্তব্য</label>
+      <label><input type="checkbox" data-social-setting="replies"> রিপ্লাই</label>
+      <label><input type="checkbox" data-social-setting="commentLikes"> কমেন্ট লাইক</label>
+      <label><input type="checkbox" data-social-setting="sharing"> শেয়ার</label>
+      <label><input type="checkbox" data-social-setting="online"> অনলাইন সংখ্যা</label>
+      <label><input type="checkbox" data-social-setting="visitorCount"> ভিজিটর সংখ্যা</label>
+    </div>
+    <button type="button" class="community-btn" id="communitySaveSettings" style="margin-top:9px;">সেটিংস সেভ</button>
+    <small style="display:block;color:#fbbf24;margin-top:7px;">এই সেটিংস বর্তমান ব্রাউজারে সংরক্ষিত হবে; সব ভিজিটরের জন্য কেন্দ্রীয়ভাবে প্রয়োগ করতে সার্ভার-সাইড অ্যাডমিন ব্যবস্থা প্রয়োজন।</small>
+  </div>
+</section>
 
 <!-- TOAST NOTIFICATION -->
 <div id="navToast">
@@ -1592,6 +1651,16 @@ window.showFiles = function(sub, triggerToast=true) {
     }
 
     
+    const communityBtn = document.createElement("button");
+    communityBtn.className = "community-btn";
+    communityBtn.type = "button";
+    communityBtn.textContent = "💬 আলোচনা";
+    communityBtn.onclick = (e) => {
+      e.stopPropagation();
+      openCommunityForFile(file);
+    };
+    actions.appendChild(communityBtn);
+
     div.appendChild(actions);
 
     filePageList.appendChild(div);
@@ -1700,6 +1769,7 @@ window.closeViewer = function() {
 };
 
 async function handleOpen(file) {
+  currentSocialFile = file || null;
   if (file.isProtected) {
     const enteredPassword = await customPrompt(`"${file.Name}" ফাইলটি খুলতে পাসওয়ার্ড দিন:`, "", true, "পাসওয়ার্ড প্রয়োজন", "🔐");
     if (enteredPassword === null) return;
@@ -2006,6 +2076,7 @@ async function performCombinedSearch() {
 
 // Open file in viewer and scroll to specific question
 async function handleOpenQuestion(file, questionNumber) {
+  currentSocialFile = file || null;
   if (file.isProtected && !isAdminLoggedIn) {
     const inputPass = await customPrompt(`"${file.Name}" পাসওয়ার্ড সংরক্ষিত। পাসওয়ার্ড দিন:`, "", true, "ফাইল লক করা", "🔑");
     if (inputPass === null) return;
@@ -2035,6 +2106,251 @@ document.getElementById("refreshBtn").onclick = () => {
   showToast("ডাটা রিফ্রেশ করা হয়েছে...", "🔄");
 };
 
+
+/* =========================
+COMMUNITY / SOCIAL FEATURES (ADDITIVE)
+Requires the accompanying supabase_social_setup.sql migration.
+========================= */
+let currentSocialFile = null;
+const communityPanel = document.getElementById("communityPanel");
+const communityLauncher = document.getElementById("communityLauncher");
+const communityScope = document.getElementById("communityScope");
+const communityStats = document.getElementById("communityStats");
+const communityComments = document.getElementById("communityComments");
+const communityStatus = document.getElementById("communityStatus");
+const communityName = document.getElementById("communityName");
+const communityText = document.getElementById("communityText");
+const SOCIAL_VISITOR_KEY = "nahidEEE_social_visitor_v1";
+const SOCIAL_NAME_KEY = "nahidEEE_social_name_v1";
+const SOCIAL_SETTINGS_KEY = "nahidEEE_social_settings_v1";
+let socialVisitorId = localStorage.getItem(SOCIAL_VISITOR_KEY);
+if (!socialVisitorId) {
+  socialVisitorId = (crypto && crypto.randomUUID) ? crypto.randomUUID() : "v-" + Date.now() + "-" + Math.random().toString(36).slice(2);
+  localStorage.setItem(SOCIAL_VISITOR_KEY, socialVisitorId);
+}
+communityName.value = localStorage.getItem(SOCIAL_NAME_KEY) || "";
+const defaultSocialSettings = {likes:true,comments:true,replies:true,commentLikes:true,sharing:true,online:true,visitorCount:true};
+let socialSettings = {...defaultSocialSettings};
+try { socialSettings = {...socialSettings, ...JSON.parse(localStorage.getItem(SOCIAL_SETTINGS_KEY) || "{}")} } catch(e) {}
+let socialScope = "site";
+let socialTargetId = "site";
+let socialBusy = false;
+
+function socialEscape(value) {
+  return String(value ?? "").replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+}
+function getSocialName() {
+  const n = communityName.value.trim().slice(0,40);
+  if (n) localStorage.setItem(SOCIAL_NAME_KEY,n);
+  return n || "অতিথি";
+}
+function setSocialScope(scope, targetId="site", label="পুরো ওয়েবসাইট") {
+  socialScope = scope;
+  socialTargetId = String(targetId || "site");
+  communityScope.innerHTML = "";
+  const opt = document.createElement("option");
+  opt.value = scope;
+  opt.textContent = label;
+  communityScope.appendChild(opt);
+  if (scope === "file") {
+    const siteOpt = document.createElement("option");
+    siteOpt.value = "site"; siteOpt.textContent = "পুরো ওয়েবসাইট";
+    communityScope.appendChild(siteOpt);
+  }
+  communityScope.value = scope;
+}
+function openCommunityForFile(file) {
+  if (!file || !file.id) {
+    showToast("এই ফাইলের আইডি পাওয়া যায়নি", "⚠️");
+    return;
+  }
+  currentSocialFile = file;
+  setSocialScope("file", String(file.id), "📄 " + (file.Name || "নির্বাচিত ফাইল"));
+  communityPanel.classList.add("open");
+  loadCommunity();
+}
+communityLauncher.addEventListener("click", () => {
+  setSocialScope("site", "site", "পুরো ওয়েবসাইট");
+  communityPanel.classList.toggle("open");
+  if (communityPanel.classList.contains("open")) loadCommunity();
+});
+document.getElementById("communityClose").onclick = () => communityPanel.classList.remove("open");
+communityScope.addEventListener("change", () => {
+  if (communityScope.value === "site") setSocialScope("site", "site", "পুরো ওয়েবসাইট");
+  else if (currentSocialFile) setSocialScope("file", String(currentSocialFile.id), "📄 " + (currentSocialFile.Name || "নির্বাচিত ফাইল"));
+  loadCommunity();
+});
+
+async function socialQueryError(error, action) {
+  console.error("Community " + action + " error:", error);
+  communityStatus.textContent = "কমিউনিটি ডাটাবেস প্রস্তুত নয় বা সংযোগে সমস্যা হয়েছে। ZIP-এর SQL ফাইল Supabase SQL Editor-এ একবার চালান।";
+}
+async function registerSocialVisit() {
+  const now = new Date().toISOString();
+  const {error} = await supabase.from("social_visitors").upsert({visitor_id:socialVisitorId,last_seen:now}, {onConflict:"visitor_id",ignoreDuplicates:false});
+  if (error) { await socialQueryError(error,"visitor"); return; }
+  // Increment the visit count through a separate safe RPC; if not installed, presence still updates.
+  await supabase.rpc("social_increment_visit", {p_visitor_id:socialVisitorId}).catch(()=>{});
+}
+async function loadCommunity() {
+  if (socialBusy) return;
+  socialBusy = true;
+  communityStatus.textContent = "তথ্য আপডেট হচ্ছে...";
+  try {
+    const [likesRes, commentsRes, visitorRes, onlineRes] = await Promise.all([
+      supabase.from("social_likes").select("visitor_id,display_name",{count:"exact"}).eq("scope",socialScope).eq("target_id",socialTargetId),
+      supabase.from("social_comments").select("id,visitor_id,display_name,body,parent_id,created_at",{count:"exact"}).eq("scope",socialScope).eq("target_id",socialTargetId).order("created_at",{ascending:false}).limit(100),
+      supabase.rpc("social_get_visitor_counts")
+    ]);
+    const err = likesRes.error || commentsRes.error || visitorRes.error;
+    if (err) { await socialQueryError(err,"load"); return; }
+    const likes = likesRes.data || [];
+    const comments = commentsRes.data || [];
+    let commentLikes = [];
+    if (comments.length) {
+      const cl = await supabase.from("social_comment_likes").select("comment_id,visitor_id,display_name").in("comment_id",comments.map(c=>c.id));
+      if (cl.error) { await socialQueryError(cl.error,"comment likes"); return; }
+      commentLikes = cl.data || [];
+    }
+    const mine = likes.some(x=>x.visitor_id===socialVisitorId);
+    const likeBtn = document.getElementById("communityLikeBtn");
+    likeBtn.textContent = (mine ? "💚 লাইক দিয়েছেন" : "👍 লাইক") + " (" + likes.length + ")";
+    likeBtn.disabled = !socialSettings.likes;
+    document.getElementById("communityShareBtn").disabled = !socialSettings.sharing;
+    document.getElementById("communityPostBtn").disabled = !socialSettings.comments;
+    let stats = "";
+    if (socialSettings.likes) {
+      const names = likes.map(x=>x.display_name || "অতিথি").filter(Boolean);
+      stats += `<span class="community-stat">👍 লাইক: ${likes.length}</span>`;
+      if (names.length) stats += `<div style="font-size:12px;color:#cbd5e1;margin:0 0 7px;">লাইক দিয়েছেন: ${names.map(socialEscape).join(", ")}</div>`;
+    }
+    if (socialSettings.comments) stats += `<span class="community-stat">💬 মন্তব্য: ${commentsRes.count ?? comments.length}</span>`;
+    const visitorCounts = visitorRes.data || {};
+    if (socialSettings.visitorCount) stats += `<span class="community-stat">👥 মোট পাঠক: ${visitorCounts.visitor_count ?? 0}</span>`;
+    if (socialSettings.online) stats += `<span class="community-stat">🟢 অনলাইন (৫ মিনিট): ${visitorCounts.online_count ?? 0}</span>`;
+    communityStats.innerHTML = stats;
+    communityStatus.textContent = "আপনি " + (socialScope === "site" ? "পুরো ওয়েবসাইটের" : "নির্বাচিত ফাইলের") + " আলোচনায় আছেন।";
+    renderCommunityComments(comments,commentLikes);
+  } catch(e) { await socialQueryError(e,"load"); }
+  finally { socialBusy = false; }
+}
+function renderCommunityComments(rows,commentLikes=[]) {
+  if (!socialSettings.comments) { communityComments.innerHTML = "<small>মন্তব্য সুবিধা বন্ধ রাখা হয়েছে।</small>"; return; }
+  if (!rows.length) { communityComments.innerHTML = "<small>এখনো কোনো মন্তব্য নেই। প্রথম মন্তব্যটি আপনিই করুন।</small>"; return; }
+  const byParent = new Map();
+  rows.forEach(row=>{ const k=row.parent_id || "root"; if(!byParent.has(k)) byParent.set(k,[]); byParent.get(k).push(row); });
+  const renderOne = (row, depth=0) => {
+    const own = row.visitor_id === socialVisitorId;
+    const replyButton = socialSettings.replies ? `<button class="community-btn secondary" data-reply="${socialEscape(row.id)}">↪ উত্তর</button>` : "";
+    const thisLikes = commentLikes.filter(x=>x.comment_id===row.id);
+    const likedNames = thisLikes.map(x=>x.display_name || "অতিথি").join(", ");
+    const likeButton = socialSettings.commentLikes ? `<button class="community-btn secondary" data-comment-like="${socialEscape(row.id)}">♥ ${thisLikes.length}</button>${likedNames ? `<small> লাইক: ${socialEscape(likedNames)}</small>` : ""}` : "";
+    const reportButton = `<button class="community-btn danger" data-report="${socialEscape(row.id)}">⚑ রিপোর্ট</button>`;
+    const adminDeleteButton = isAdminLoggedIn ? `<button class="community-btn danger" data-admin-delete-comment="${socialEscape(row.id)}">🗑️ ডিলিট (Admin)</button>` : "";
+    let html = `<article class="community-comment ${depth?'community-reply':''}"><small><b>${socialEscape(row.display_name || "অতিথি")}</b> · ${new Date(row.created_at).toLocaleString("bn-BD")}</small><p>${socialEscape(row.body)}</p><div class="community-row">${replyButton}${likeButton}${reportButton}${adminDeleteButton}</div></article>`;
+    const children = byParent.get(row.id) || [];
+    children.forEach(child=>{ html += renderOne(child,depth+1); });
+    return html;
+  };
+  communityComments.innerHTML = (byParent.get("root") || []).map(row=>renderOne(row)).join("");
+  communityComments.querySelectorAll("[data-reply]").forEach(btn=>btn.onclick=async()=>{
+    const reply = await customPrompt("আপনার উত্তর লিখুন:","",false,"মন্তব্যের উত্তর","↪");
+    if (!reply || !reply.trim()) return;
+    await postSocialComment(reply.trim(),btn.dataset.reply);
+  });
+  communityComments.querySelectorAll("[data-comment-like]").forEach(btn=>btn.onclick=()=>toggleCommentLike(btn.dataset.commentLike));
+  communityComments.querySelectorAll("[data-report]").forEach(btn=>btn.onclick=async()=>{
+    const reason = await customPrompt("রিপোর্টের কারণ লিখুন:","অনুপযুক্ত মন্তব্য",false,"রিপোর্ট","⚑");
+    if (!reason) return;
+    const {error} = await supabase.from("social_reports").insert({comment_id:btn.dataset.report,visitor_id:socialVisitorId,reason:reason.slice(0,300)});
+    if (error) await socialQueryError(error,"report"); else showToast("রিপোর্ট জমা হয়েছে","⚑");
+  });
+  communityComments.querySelectorAll("[data-admin-delete-comment]").forEach(btn=>btn.onclick=async()=>{
+    if (!isAdminLoggedIn) { showToast("প্রথমে Admin লগইন করুন","🔒"); return; }
+    const ok = await customConfirm("এই মন্তব্যটি এবং এর সব উত্তর স্থায়ীভাবে মুছে ফেলবেন?", "মন্তব্য ডিলিট", "🗑️");
+    if (!ok) return;
+    const {data,error} = await supabase.rpc("social_admin_delete_comment", {p_comment_id:btn.dataset.adminDeleteComment,p_admin_password:ADMIN_PASSWORD});
+    if (error || data !== true) {
+      console.error("Admin comment delete failed:",error);
+      await customAlert("মন্তব্য মুছতে পারেনি। Moderation SQL চালানো হয়েছে কি না এবং Admin password ডিফল্ট আছে কি না পরীক্ষা করুন।", "ডিলিট ব্যর্থ", "⚠️");
+      return;
+    }
+    showToast("মন্তব্য ও তার উত্তর মুছে ফেলা হয়েছে","🗑️");
+    await loadCommunity();
+  });
+}
+async function postSocialComment(body,parentId=null) {
+  const clean = String(body||"").trim();
+  if (!clean || clean.length>1500) return;
+  const {error} = await supabase.from("social_comments").insert({scope:socialScope,target_id:socialTargetId,visitor_id:socialVisitorId,display_name:getSocialName(),body:clean,parent_id:parentId});
+  if (error) { await socialQueryError(error,"comment"); return; }
+  communityText.value = "";
+  await loadCommunity();
+}
+document.getElementById("communityPostBtn").onclick = () => postSocialComment(communityText.value);
+document.getElementById("communityReload").onclick = loadCommunity;
+document.getElementById("communityLikeBtn").onclick = async()=>{
+  const {data,error} = await supabase.from("social_likes").select("id").eq("scope",socialScope).eq("target_id",socialTargetId).eq("visitor_id",socialVisitorId).maybeSingle();
+  if(error){await socialQueryError(error,"like");return;}
+  const result = data ? await supabase.from("social_likes").delete().eq("id",data.id) : await supabase.from("social_likes").insert({scope:socialScope,target_id:socialTargetId,visitor_id:socialVisitorId,display_name:getSocialName()});
+  if(result.error) await socialQueryError(result.error,"like"); else loadCommunity();
+};
+async function toggleCommentLike(commentId) {
+  const {data,error} = await supabase.from("social_comment_likes").select("id").eq("comment_id",commentId).eq("visitor_id",socialVisitorId).maybeSingle();
+  if(error){await socialQueryError(error,"comment like");return;}
+  const result = data ? await supabase.from("social_comment_likes").delete().eq("id",data.id) : await supabase.from("social_comment_likes").insert({comment_id:commentId,visitor_id:socialVisitorId,display_name:getSocialName()});
+  if(result.error) await socialQueryError(result.error,"comment like"); else { showToast("আপনার প্রতিক্রিয়া সংরক্ষিত হয়েছে","♥"); loadCommunity(); }
+}
+document.getElementById("communityShareBtn").onclick = async()=>{
+  // Always share the public GitHub Pages address, never the local file:// URL.
+  const publicShareUrl = "https://nahidamin213-coder.github.io/NahidEEE-/";
+  const shareData = {title:"EEE & Job MCQ Library",text:"Engr.Md.Nahid Amin - EEE & Job MCQ Library",url:publicShareUrl};
+  const copyFallback = async()=>{
+    try {
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(publicShareUrl);
+        showToast("ওয়েবসাইটের লিংক কপি হয়েছে","🔗");
+        return true;
+      }
+    } catch (copyError) {}
+    // Works as a manual-copy fallback when opened as a local HTML file.
+    window.prompt("ওয়েবসাইটের লিংকটি Copy করুন:", publicShareUrl);
+    return false;
+  };
+  try {
+    if (navigator.share) {
+      await navigator.share(shareData);
+    } else {
+      await copyFallback();
+    }
+  } catch (shareError) {
+    if (shareError && shareError.name === "AbortError") return;
+    await copyFallback();
+  }
+};
+function refreshCommunityAdminControls() {
+  const area = document.getElementById("communityAdminSettings");
+  area.style.display = isAdminLoggedIn ? "block" : "none";
+  area.querySelectorAll("[data-social-setting]").forEach(input=>input.checked=!!socialSettings[input.dataset.socialSetting]);
+}
+document.getElementById("communitySaveSettings").onclick = ()=>{
+  document.querySelectorAll("[data-social-setting]").forEach(input=>socialSettings[input.dataset.socialSetting]=input.checked);
+  localStorage.setItem(SOCIAL_SETTINGS_KEY,JSON.stringify(socialSettings));
+  loadCommunity(); showToast("কমিউনিটি সেটিংস এই ব্রাউজারে সেভ হয়েছে","⚙️");
+};
+// Extend the existing admin login/logout handlers without replacing their behavior.
+const originalAdminLoginHandler = adminLoginBtn.onclick;
+adminLoginBtn.onclick = async (...args) => { await originalAdminLoginHandler.apply(adminLoginBtn,args); refreshCommunityAdminControls(); if (isAdminLoggedIn && communityPanel.classList.contains("open")) loadCommunity(); };
+const originalAdminSettingsHandler = adminSettingsBtn.onclick;
+adminSettingsBtn.onclick = (...args) => { originalAdminSettingsHandler.apply(adminSettingsBtn,args); refreshCommunityAdminControls(); };
+const originalLogoutHandler = logoutAdminBtn.onclick;
+logoutAdminBtn.onclick = async (...args) => { await originalLogoutHandler.apply(logoutAdminBtn,args); refreshCommunityAdminControls(); };
+registerSocialVisit();
+setInterval(()=>{
+  supabase.from("social_visitors").upsert({visitor_id:socialVisitorId,last_seen:new Date().toISOString()},{onConflict:"visitor_id",ignoreDuplicates:false}).then(({error})=>{if(error) console.warn("Presence update failed",error);});
+  if(communityPanel.classList.contains("open")) loadCommunity();
+},60000);
+refreshCommunityAdminControls();
 
 /* =========================
 INIT
