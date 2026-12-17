@@ -20,6 +20,30 @@
 <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
+<!-- MathJax Setup for LaTeX command support in File Name, Category, Sub Category, Topbar, Breadcrumbs & UI -->
+<script>
+window.MathJax = {
+  tex: {
+    inlineMath: [['\(', '\)'], ['$', '$']],
+    displayMath: [['\[', '\]'], ['11', '11']]
+  },
+  options: {
+    skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+  },
+  startup: {
+    pageReady: () => {
+      return MathJax.startup.defaultPageReady().then(() => {
+        if (typeof window.renderMath === 'function') {
+          window.renderMath();
+        }
+      });
+    }
+  }
+};
+</script>
+<script id="MathJax-script-main" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+
 <style>
 :root {
   --bg-home: #111111;
@@ -904,6 +928,17 @@ window.DEFAULT_VIEWER_CONTROLS_CONTENT = "<!-- \u09e8\u09df \u09ab\u09be\u0987\u
 </div>
 
 <script type="module">
+
+/* =========================
+MATHJAX LATEX TYPESETTING HELPER
+========================= */
+window.renderMath = function(elements) {
+  if (window.MathJax && typeof window.MathJax.typesetPromise === 'function') {
+    const targets = elements ? (Array.isArray(elements) ? elements : [elements]) : [];
+    window.MathJax.typesetPromise(targets.length ? targets : undefined).catch(err => console.log('MathJax typeset error:', err));
+  }
+};
+
 /* =========================
 SUPABASE CONFIG
 ========================= */
@@ -1034,6 +1069,7 @@ function showModal({ icon="💬", title="বিজ্ঞপ্তি", message="
 
     modalConfirmBtn.textContent = confirmText;
     customModalOverlay.classList.add("active");
+  renderMath([customModalOverlay]);
 
     if (showInput) {
       setTimeout(() => modalInput.focus(), 100);
@@ -1512,6 +1548,7 @@ window.goHome = function() {
   
   crumbCat.classList.add("hidden");
   crumbSub.classList.add("hidden");
+  renderMath([breadcrumbBar]);
 };
 
 window.goSubCategory = function() {
@@ -1561,6 +1598,7 @@ window.showSubCategories = function(category, triggerToast=true) {
     card.onclick = () => showFiles(sub);
     subCategoryGrid.appendChild(card);
   });
+  renderMath([subCategoryGrid, subCategoryPageTitle, breadcrumbBar]);
 };
 
 /* SHOW FILES (PAGE 3) */
@@ -1664,6 +1702,7 @@ window.showFiles = function(sub, triggerToast=true) {
 
     filePageList.appendChild(div);
   });
+  renderMath([filePageList, filePageTitle, breadcrumbBar]);
 };
 
 /* =========================
@@ -2162,6 +2201,7 @@ async function performCombinedSearch() {
     card.onclick = () => handleOpenQuestion(item.file, item.questionNumber, query);
     homePageGrid.appendChild(card);
   });
+  renderMath([homePageGrid, document.querySelector(".topbar"), breadcrumbBar, uploadPanel]);
 }
 
 // Open file in viewer and scroll to specific question
