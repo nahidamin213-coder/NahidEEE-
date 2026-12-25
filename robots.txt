@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://nahidamin213-coder.github.io/NahidEEE-/sitemap.xml
